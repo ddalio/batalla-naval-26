@@ -1,0 +1,17 @@
+# Gradle y build
+.gradle/
+build/
+out/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# Material teorico de la materia
+docs/*.md
+etapas/*.md
