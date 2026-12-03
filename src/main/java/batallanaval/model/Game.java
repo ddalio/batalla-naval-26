@@ -1,0 +1,105 @@
+package batallanaval.model;
+
+import batallanaval.rules.TerminationCriterion;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Partida entre dos jugadores sobre un tablero compartido.
+ * Es el unico dueno del turno y del ganador. Empieza el jugador 1.
+ */
+public class Game {
+
+    private final Board board;
+    private final Player player1;
+    private final Player player2;
+    private final TerminationCriterion criterion;
+    private final List<GameObserver> observers = new ArrayList<>();
+    private Player current;
+    private Player winner;
+    private boolean started;
+
+    public Game(Board board, Player player1, Player player2, TerminationCriterion criterion) {
+        this.board = board;
+        this.player1 = player1;
+        this.player2 = player2;
+        this.criterion = criterion;
+        this.current = player1;
+    }
+
+    /**
+     * Ubica un barco del jugador.
+     * Pre: no hubo disparos todavia (IllegalStateException) y la ubicacion es valida
+     * (InvalidPlacementException).
+     */
+    public void placeShip(Player player, ShipType type, Position origin, Orientation orientation) {
+        opponentOf(player); // valida que el jugador participe
+        if (started) {
+            throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
+        }
+        board.place(player, type, origin, orientation);
+    }
+
+    /**
+     * Dispara como jugador actual.
+     * Pre: el juego no termino (IllegalStateException) y el disparo es valido: dentro
+     * del tablero, a una celda no impactada y que no tenga un barco propio (InvalidShotException).
+     * Un impacto deja el turno al mismo jugador; el agua lo pasa al oponente.
+     */
+    public ShotResult shoot(Position target) {
+        if (isOver()) {
+            throw new IllegalStateException("El juego ya termino");
+        }
+        if (board.shipAt(target).filter(ship -> ship.owner().equals(current)).isPresent()) {
+            throw new InvalidShotException("No se puede disparar a un barco propio");
+        }
+
+        ShotResult result = board.shoot(target);
+        started = true;
+        Player shooter = current;
+
+        if (result == ShotResult.WATER) {
+            current = opponentOf(shooter);
+        } else if (criterion.isMet(board.fleetOf(opponentOf(shooter)))) {
+            winner = shooter;
+        }
+
+        observers.forEach(observer -> observer.onShot(shooter, target, result));
+        if (winner != null) {
+            observers.forEach(observer -> observer.onGameOver(winner));
+        }
+        return result;
+    }
+
+    public Player currentPlayer() {
+        return current;
+    }
+
+    /** El otro jugador. Pre: player participa del juego (IllegalArgumentException). */
+    public Player opponentOf(Player player) {
+        if (player.equals(player1)) {
+            return player2;
+        }
+        if (player.equals(player2)) {
+            return player1;
+        }
+        throw new IllegalArgumentException("El jugador no participa del juego: " + player);
+    }
+
+    public boolean isOver() {
+        return winner != null;
+    }
+
+    public Optional<Player> winner() {
+        return Optional.ofNullable(winner);
+    }
+
+    public Board board() {
+        return board;
+    }
+
+    public void addObserver(GameObserver observer) {
+        observers.add(observer);
+    }
+}

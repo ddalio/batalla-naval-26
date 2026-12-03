@@ -1,26 +1,31 @@
 package batallanaval;
 
+import batallanaval.factory.ShipCatalog;
+import batallanaval.model.Board;
+import batallanaval.model.Game;
+import batallanaval.model.Orientation;
+import batallanaval.model.Player;
+import batallanaval.model.Position;
+import batallanaval.rules.FleetSunk;
+import batallanaval.view.BoardFormatter;
+
 /** Punto de entrada. En esta etapa es un piloto que juega la partida del enunciado. */
 public class App {
 
-    private static final String PILOT_BOARD = """
-            -- -- -- -- -- -- --
-            -- R1 -- -- -- -- --
-            -- -- -- -- -- -- --
-            -- -- -- -- -- -- --
-            -- -- -- R2 -- -- --
-            -- -- -- -- -- -- --
-            """;
-
     public static void main(String[] args) {
-        PilotGame game = new PilotGame(PILOT_BOARD);
-        System.out.println("Tablero inicial:\n" + game);
+        Player player1 = new Player(1, "Jugador 1");
+        Player player2 = new Player(2, "Jugador 2");
+        Game game = new Game(new Board(6, 7), player1, player2, new FleetSunk());
+        BoardFormatter formatter = new BoardFormatter();
 
-        game.fire(1, 4, 3);
-        System.out.println("\nEl jugador 1 dispara en la fila 4, columna 3:\n" + game);
+        game.placeShip(player1, ShipCatalog.GENERIC, new Position(1, 1), Orientation.HORIZONTAL);
+        game.placeShip(player2, ShipCatalog.GENERIC, new Position(4, 3), Orientation.HORIZONTAL);
+        System.out.println("Tablero inicial:\n" + formatter.format(game.board()));
 
-        if (game.isOver()) {
-            System.out.println("\nGano el jugador " + game.getWinner());
-        }
+        game.shoot(new Position(4, 3));
+        System.out.println("\nEl " + player1.name() + " dispara en la fila 4, columna 3:\n"
+                + formatter.format(game.board()));
+
+        game.winner().ifPresent(winner -> System.out.println("\nGano el " + winner.name()));
     }
 }
