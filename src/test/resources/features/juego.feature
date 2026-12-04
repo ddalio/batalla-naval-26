@@ -6,7 +6,7 @@ Característica: Juego Batalla Naval
   # ---------------------------------------------------------------
 
   Escenario: Gana hundiendo el último barco enemigo
-    Dado que el juego termina cuando se hunde toda la flota enemiga
+    Dado que se juega la versión 1
     Y el tablero del juego comienza en el estado
       """
       -- -- -- -- -- -- --
@@ -165,7 +165,7 @@ Característica: Juego Batalla Naval
   # ---------------------------------------------------------------
 
   Escenario: Hundir un barco que no es el Capital no termina el juego
-    Dado que el juego termina cuando se hunde el barco Capital enemigo
+    Dado que se juega la versión 2
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
@@ -177,7 +177,7 @@ Característica: Juego Batalla Naval
     Y es el turno del Jugador 1
 
   Escenario: Hundir el Capital termina el juego aunque queden barcos a flote
-    Dado que el juego termina cuando se hunde el barco Capital enemigo
+    Dado que se juega la versión 2
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
@@ -202,7 +202,7 @@ Característica: Juego Batalla Naval
   # ---------------------------------------------------------------
 
   Escenario: Hundir toda la flota termina el juego aunque no haya Capital
-    Dado que el juego termina cuando se hunde la flota enemiga o el barco Capital
+    Dado que se juega la versión 3
     Y el tablero del juego comienza en el estado
       """
       S2 -- --
@@ -212,7 +212,7 @@ Característica: Juego Batalla Naval
     Entonces el juego termina y el Jugador 1 es el ganador
 
   Escenario: Hundir el Capital termina el juego aunque queden barcos a flote
-    Dado que el juego termina cuando se hunde la flota enemiga o el barco Capital
+    Dado que se juega la versión 3
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
@@ -228,7 +228,7 @@ Característica: Juego Batalla Naval
     Entonces el juego termina y el Jugador 1 es el ganador
 
   Escenario: Si quedan barcos y el Capital sigue a flote, el juego continúa
-    Dado que el juego termina cuando se hunde la flota enemiga o el barco Capital
+    Dado que se juega la versión 3
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
@@ -243,7 +243,7 @@ Característica: Juego Batalla Naval
   # ---------------------------------------------------------------
 
   Escenario: Hundir todos los barcos del tipo elegido termina el juego
-    Dado que el juego termina cuando se hunden todos los barcos de tipo "Crucero"
+    Dado que se juega la versión 4 buscando el tipo "Crucero"
     Y el tablero del juego comienza en el estado
       """
       C2 C2 C2 -- -- --
@@ -262,7 +262,7 @@ Característica: Juego Batalla Naval
       """
 
   Escenario: Hundir un tipo distinto al elegido no termina el juego
-    Dado que el juego termina cuando se hunden todos los barcos de tipo "Crucero"
+    Dado que se juega la versión 4 buscando el tipo "Crucero"
     Y el tablero del juego comienza en el estado
       """
       C2 C2 C2 -- -- --

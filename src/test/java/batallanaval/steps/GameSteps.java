@@ -3,20 +3,20 @@ package batallanaval.steps;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import batallanaval.factory.CapitalGameFactory;
+import batallanaval.factory.ClassicGameFactory;
+import batallanaval.factory.FleetOrCapitalGameFactory;
+import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
+import batallanaval.factory.TypeHuntGameFactory;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidShotException;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.ShipType;
 import batallanaval.model.ShotResult;
-import batallanaval.rules.AnyOf;
-import batallanaval.rules.FleetSunk;
-import batallanaval.rules.TerminationCriterion;
-import batallanaval.rules.TypeSunk;
 import batallanaval.support.BoardParser;
 import batallanaval.view.BoardFormatter;
 import io.cucumber.datatable.DataTable;
@@ -25,6 +25,7 @@ import io.cucumber.java.es.Dado;
 import io.cucumber.java.es.Entonces;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Pasos que conectan los escenarios Gherkin con el juego. */
 public class GameSteps {
@@ -38,36 +39,49 @@ public class GameSteps {
     private final Player player2 = new Player(2, "Jugador 2");
     private final BoardFormatter formatter = new BoardFormatter();
 
-    // Por defecto rige la condicion clasica; un paso "Dado que el juego termina..." la cambia
-    private TerminationCriterion criterion = new FleetSunk();
+    // Por defecto rige la version 1; un paso "Dado que se juega la version..." la cambia
+    private GameFactory factory = new ClassicGameFactory();
     private Game game;
     private ShotResult lastResult;
     private InvalidShotException lastError;
+    private IllegalArgumentException factoryError;
 
-    @Dado("que el juego termina cuando se hunde toda la flota enemiga")
-    public void endsWhenFleetIsSunk() {
-        criterion = new FleetSunk();
+    @Dado("que se juega la versión {int}")
+    public void versionIs(int version) {
+        factory = switch (version) {
+            case 1 -> new ClassicGameFactory();
+            case 2 -> new CapitalGameFactory();
+            case 3 -> new FleetOrCapitalGameFactory();
+            default -> throw new IllegalArgumentException("Version desconocida: " + version);
+        };
     }
 
-    @Dado("que el juego termina cuando se hunde el barco Capital enemigo")
-    public void endsWhenCapitalIsSunk() {
-        criterion = new TypeSunk(ShipCatalog.CAPITAL);
-    }
-
-    @Dado("que el juego termina cuando se hunde la flota enemiga o el barco Capital")
-    public void endsWhenFleetOrCapitalIsSunk() {
-        criterion = new AnyOf(new FleetSunk(), new TypeSunk(ShipCatalog.CAPITAL));
-    }
-
-    @Dado("que el juego termina cuando se hunden todos los barcos de tipo {string}")
-    public void endsWhenTypeIsSunk(String typeName) {
-        criterion = new TypeSunk(typeNamed(typeName));
+    @Dado("que se juega la versión 4 buscando el tipo {string}")
+    public void versionFourHuntingType(String typeName) {
+        try {
+            factory = new TypeHuntGameFactory(typeNamed(typeName));
+        } catch (IllegalArgumentException e) {
+            factoryError = e;
+        }
     }
 
     @Dado("el tablero del juego comienza en el estado")
     public void theBoardStartsAs(String board) {
         BoardParser parser = new BoardParser(List.of(player1, player2), ShipCatalog.all());
-        game = new Game(parser.parse(board), player1, player2, criterion);
+        game = new Game(parser.parse(board), player1, player2, factory.createTerminationCriterion());
+    }
+
+    @Entonces("la flota a ubicar es {string}")
+    public void fleetToPlaceIs(String expectedNames) {
+        String names = factory.createShipTypes().stream()
+                .map(ShipType::name)
+                .collect(Collectors.joining(", "));
+        assertEquals(expectedNames, names);
+    }
+
+    @Entonces("la versión es rechazada")
+    public void versionIsRejected() {
+        assertNotNull(factoryError, "Se esperaba que la factory rechazara el tipo");
     }
 
     @Cuando("el Jugador {int} dispara en la fila {int}, columna {int}")

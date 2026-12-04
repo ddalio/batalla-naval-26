@@ -19,4 +19,9 @@ public final class ShipCatalog {
     public static List<ShipType> all() {
         return List.of(GENERIC, SUBMARINE, CRUISER, CAPITAL);
     }
+
+    /** Flota de las versiones con varios tipos de barco: uno de cada tipo. */
+    public static List<ShipType> standardFleet() {
+        return List.of(SUBMARINE, CRUISER, CAPITAL);
+    }
 }

@@ -1,9 +1,10 @@
 package batallanaval.rules;
 
-import batallanaval.model.Fleet;
 import java.util.List;
 
-/** Composite: se cumple cuando se cumple al menos uno de sus criterios. */
+import batallanaval.model.Fleet;
+
+/** Se cumple cuando se cumple al menos uno de sus criterios. */
 public class AnyOf implements TerminationCriterion {
 
     private final List<TerminationCriterion> criteria;
