@@ -1,30 +1,27 @@
 package batallanaval.factory;
 
-import batallanaval.model.ShipType;
-import batallanaval.rules.TerminationCriterion;
-import batallanaval.rules.TypeSunk;
-import java.util.List;
+import batallanaval.model.Ship;
 
 /** Version 4: gana quien hunde todos los barcos enemigos de un tipo dado. */
 public class TypeHuntGameFactory implements GameFactory {
 
-    private final ShipType targetType;
+    private final Class<? extends Ship> target;
 
     /** Pre: el tipo pertenece a la flota de la version, si no lanza IllegalArgumentException. */
-    public TypeHuntGameFactory(ShipType targetType) {
-        if (!ShipCatalog.standardFleet().contains(targetType)) {
-            throw new IllegalArgumentException("El tipo no esta en la flota: " + targetType.name());
+    public TypeHuntGameFactory(Class<? extends Ship> target) {
+        if (!ShipCatalog.standardFleet().contains(target)) {
+            throw new IllegalArgumentException("El tipo no esta en la flota: " + target.getSimpleName());
         }
-        this.targetType = targetType;
+        this.target = target;
     }
 
     @Override
-    public List<ShipType> createShipTypes() {
-        return ShipCatalog.standardFleet();
+    public ShipFactory createShipFactory() {
+        return new StandardShipFactory();
     }
 
     @Override
-    public TerminationCriterion createTerminationCriterion() {
-        return new TypeSunk(targetType);
+    public CriterionFactory createCriterionFactory() {
+        return new TypeHuntCriterionFactory(target);
     }
 }
