@@ -1,10 +1,11 @@
 package batallanaval.support;
 
+import batallanaval.factory.ShipFactory;
 import batallanaval.model.Board;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
-import batallanaval.model.ShipType;
+import batallanaval.model.Ship;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,11 +21,16 @@ public class BoardParser {
     private static final String WATER = "--";
 
     private final Map<Integer, Player> playersById = new HashMap<>();
-    private final Map<String, ShipType> typesBySymbol = new HashMap<>();
+    private final Map<String, Class<? extends Ship>> typesBySymbol = new HashMap<>();
+    private final ShipFactory shipFactory;
 
-    public BoardParser(List<Player> players, List<ShipType> types) {
+    public BoardParser(List<Player> players, List<Class<? extends Ship>> types, ShipFactory shipFactory) {
+        this.shipFactory = shipFactory;
         players.forEach(player -> playersById.put(player.id(), player));
-        types.forEach(type -> typesBySymbol.put(type.symbol(), type));
+        for (Class<? extends Ship> type : types) {
+            Ship sample = shipFactory.create(type, players.get(0), new Position(0, 0), Orientation.HORIZONTAL);
+            typesBySymbol.put(sample.symbol(), type);
+        }
     }
 
     public Board parse(String text) {
@@ -52,17 +58,18 @@ public class BoardParser {
 
     private void placeShipAt(Board board, String[][] cells, boolean[][] used, Position origin) {
         String token = cells[origin.row()][origin.column()];
-        ShipType type = typesBySymbol.get(token.substring(0, 1));
+        Class<? extends Ship> type = typesBySymbol.get(token.substring(0, 1));
         Player owner = playersById.get(Character.getNumericValue(token.charAt(1)));
         if (type == null || owner == null) {
             throw new IllegalArgumentException("Celda no valida en un estado inicial: " + token);
         }
 
         for (Orientation orientation : Orientation.values()) {
-            List<Position> positions = type.footprint(origin, orientation);
+            Ship ship = shipFactory.create(type, owner, origin, orientation);
+            List<Position> positions = ship.positions();
             if (allMatch(positions, token, cells, used)) {
                 positions.forEach(position -> used[position.row()][position.column()] = true);
-                board.place(owner, type, origin, orientation);
+                board.place(ship);
                 return;
             }
         }

@@ -10,15 +10,17 @@ import batallanaval.factory.ClassicGameFactory;
 import batallanaval.factory.FleetOrCapitalGameFactory;
 import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
+import batallanaval.factory.ShipFactory;
+import batallanaval.factory.StandardShipFactory;
 import batallanaval.factory.TypeHuntGameFactory;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidShotException;
+import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
-import batallanaval.model.ShipType;
+import batallanaval.model.Ship;
 import batallanaval.model.ShotResult;
 import batallanaval.support.BoardParser;
-import batallanaval.view.BoardFormatter;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.es.Cuando;
 import io.cucumber.java.es.Dado;
@@ -37,7 +39,6 @@ public class GameSteps {
 
     private final Player player1 = new Player(1, "Jugador 1");
     private final Player player2 = new Player(2, "Jugador 2");
-    private final BoardFormatter formatter = new BoardFormatter();
 
     // Por defecto rige la version 1; un paso "Dado que se juega la version..." la cambia
     private GameFactory factory = new ClassicGameFactory();
@@ -67,14 +68,17 @@ public class GameSteps {
 
     @Dado("el tablero del juego comienza en el estado")
     public void theBoardStartsAs(String board) {
-        BoardParser parser = new BoardParser(List.of(player1, player2), ShipCatalog.all());
-        game = new Game(parser.parse(board), player1, player2, factory.createTerminationCriterion());
+        BoardParser parser = new BoardParser(
+                List.of(player1, player2), ShipCatalog.all(), factory.createShipFactory());
+        game = new Game(parser.parse(board), player1, player2,
+                factory.createCriterionFactory().createTerminationCriterion());
     }
 
     @Entonces("la flota a ubicar es {string}")
     public void fleetToPlaceIs(String expectedNames) {
-        String names = factory.createShipTypes().stream()
-                .map(ShipType::name)
+        ShipFactory shipFactory = factory.createShipFactory();
+        String names = shipFactory.fleet().stream()
+                .map(type -> shipName(shipFactory, type))
                 .collect(Collectors.joining(", "));
         assertEquals(expectedNames, names);
     }
@@ -125,7 +129,7 @@ public class GameSteps {
 
     @Entonces("el estado del tablero es")
     public void theBoardIs(String expectedBoard) {
-        assertEquals(expectedBoard.strip(), formatter.format(game.board()));
+        assertEquals(expectedBoard.strip(), game.board().format());
     }
 
     // Un disparo rechazado no se propaga: se guarda para que un paso Entonces lo compruebe
@@ -140,9 +144,14 @@ public class GameSteps {
         }
     }
 
-    private ShipType typeNamed(String name) {
+    private String shipName(ShipFactory shipFactory, Class<? extends Ship> type) {
+        return shipFactory.create(type, player1, new Position(0, 0), Orientation.HORIZONTAL).name();
+    }
+
+    private Class<? extends Ship> typeNamed(String name) {
+        ShipFactory shipFactory = new StandardShipFactory();
         return ShipCatalog.all().stream()
-                .filter(type -> type.name().equalsIgnoreCase(name))
+                .filter(type -> shipName(shipFactory, type).equalsIgnoreCase(name))
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Tipo de barco desconocido: " + name));
     }
