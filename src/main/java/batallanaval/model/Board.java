@@ -113,17 +113,22 @@ public class Board {
         return ship.isSunk() ? ShotResult.SUNK : ShotResult.HIT;
     }
 
-    /** Dibuja el tablero como texto, con dos caracteres por celda. */
+    /** Dibuja el tablero como texto, con numeros de fila y columna. */
     public String format() {
-        StringJoiner lines = new StringJoiner("\n");
+        StringJoiner header = new StringJoiner(" ");
+        for (int column = 0; column < columns; column++) {
+            header.add(String.format("%2d", column));
+        }
+        StringBuilder text = new StringBuilder("   ").append(header);
         for (int row = 0; row < rows; row++) {
+            text.append('\n').append(String.format("%2d ", row));
             StringJoiner cells = new StringJoiner(" ");
             for (int column = 0; column < columns; column++) {
                 cells.add(formatCell(new Position(row, column)));
             }
-            lines.add(cells.toString());
+            text.append(cells);
         }
-        return lines.toString();
+        return text.toString();
     }
 
     // Un barco intacto se muestra como simbolo + id del jugador, por ejemplo S1

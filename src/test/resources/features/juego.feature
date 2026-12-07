@@ -20,12 +20,13 @@ Característica: Juego Batalla Naval
     Entonces el juego termina y el Jugador 1 es el ganador
     Y el estado del tablero es
       """
-      -- -- -- -- -- -- --
-      -- R1 -- -- -- -- --
-      -- -- -- -- -- -- --
-      -- -- -- -- -- -- --
-      -- -- -- XX -- -- --
-      -- -- -- -- -- -- --
+          0  1  2  3  4  5  6
+       0 -- -- -- -- -- -- --
+       1 -- R1 -- -- -- -- --
+       2 -- -- -- -- -- -- --
+       3 -- -- -- -- -- -- --
+       4 -- -- -- XX -- -- --
+       5 -- -- -- -- -- -- --
       """
 
   Escenario: Un impacto que no termina el juego da turno extra
@@ -41,9 +42,10 @@ Característica: Juego Batalla Naval
     Y es el turno del Jugador 1
     Y el estado del tablero es
       """
-      -- -- -- --
-      XX -- R2 --
-      -- R1 -- --
+          0  1  2  3
+       0 -- -- -- --
+       1 XX -- R2 --
+       2 -- R1 -- --
       """
 
   Escenario: Disparar al agua pasa el turno y no deja marca
@@ -58,9 +60,10 @@ Característica: Juego Batalla Naval
     Y es el turno del Jugador 2
     Y el estado del tablero es
       """
-      -- -- -- --
-      R2 -- R2 --
-      -- R1 -- --
+          0  1  2  3
+       0 -- -- -- --
+       1 R2 -- R2 --
+       2 -- R1 -- --
       """
 
   Escenario: El segundo jugador también puede ganar
@@ -90,9 +93,10 @@ Característica: Juego Batalla Naval
     Y es el turno del Jugador 1
     Y el estado del tablero es
       """
-      -- -- -- --
-      R2 -- R2 --
-      -- R1 -- --
+          0  1  2  3
+       0 -- -- -- --
+       1 R2 -- R2 --
+       2 -- R1 -- --
       """
 
   Escenario: No se puede disparar fuera del tablero
@@ -118,8 +122,9 @@ Característica: Juego Batalla Naval
     Y es el turno del Jugador 1
     Y el estado del tablero es
       """
-      XX C2 C2 --
-      -- -- -- R1
+          0  1  2  3
+       0 XX C2 C2 --
+       1 -- -- -- R1
       """
 
   # ---------------------------------------------------------------
@@ -141,8 +146,9 @@ Característica: Juego Batalla Naval
     Y el juego termina y el Jugador 1 es el ganador
     Y el estado del tablero es
       """
-      XX XX XX --
-      -- -- -- R1
+          0  1  2  3
+       0 XX XX XX --
+       1 -- -- -- R1
       """
 
   Escenario: Un barco vertical se hunde con su última celda
@@ -193,8 +199,9 @@ Característica: Juego Batalla Naval
     Entonces el juego termina y el Jugador 1 es el ganador
     Y el estado del tablero es
       """
-      XX XX XX XX XX --
-      -- S2 -- -- -- S1
+          0  1  2  3  4  5
+       0 XX XX XX XX XX --
+       1 -- S2 -- -- -- S1
       """
 
   # ---------------------------------------------------------------
@@ -257,8 +264,9 @@ Característica: Juego Batalla Naval
     Entonces el juego termina y el Jugador 1 es el ganador
     Y el estado del tablero es
       """
-      XX XX XX -- -- --
-      -- S2 -- -- -- S1
+          0  1  2  3  4  5
+       0 XX XX XX -- -- --
+       1 -- S2 -- -- -- S1
       """
 
   Escenario: Hundir un tipo distinto al elegido no termina el juego
