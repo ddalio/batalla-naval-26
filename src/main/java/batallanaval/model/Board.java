@@ -3,6 +3,7 @@ package batallanaval.model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.StringJoiner;
 
 /**
  * Tablero neutral compartido por los dos jugadores.
@@ -51,13 +52,11 @@ public class Board {
     }
 
     /**
-     * Ubica un barco nuevo y lo devuelve.
+     * Ubica un barco ya creado.
      * Pre: todas las posiciones que ocupa estan dentro del tablero y libres,
      * si no lanza InvalidPlacementException y el tablero no cambia.
      */
-    public Ship place(Player owner, ShipType type, Position origin, Orientation orientation) {
-        Ship ship = new Ship(owner, type, origin, orientation);
-
+    public void place(Ship ship) {
         // Se valida todo antes de escribir, para que un error no deje el barco a medias
         for (Position position : ship.positions()) {
             if (!isInside(position)) {
@@ -72,7 +71,6 @@ public class Board {
             grid[position.row()][position.column()] = ship;
         }
         ships.add(ship);
-        return ship;
     }
 
     /** Barco que ocupa la posicion, o vacio si hay agua o esta fuera del tablero. */
@@ -113,6 +111,26 @@ public class Board {
         Ship ship = target.get();
         ship.hit(position);
         return ship.isSunk() ? ShotResult.SUNK : ShotResult.HIT;
+    }
+
+    /** Dibuja el tablero como texto, con dos caracteres por celda. */
+    public String format() {
+        StringJoiner lines = new StringJoiner("\n");
+        for (int row = 0; row < rows; row++) {
+            StringJoiner cells = new StringJoiner(" ");
+            for (int column = 0; column < columns; column++) {
+                cells.add(formatCell(new Position(row, column)));
+            }
+            lines.add(cells.toString());
+        }
+        return lines.toString();
+    }
+
+    // Un barco intacto se muestra como simbolo + id del jugador, por ejemplo S1
+    private String formatCell(Position position) {
+        return shipAt(position)
+                .map(ship -> isHit(position) ? "XX" : ship.symbol() + ship.owner().id())
+                .orElse("--");
     }
 
     /** Flota con todos los barcos del jugador, hundidos o no. */

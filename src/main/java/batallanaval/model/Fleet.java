@@ -2,7 +2,7 @@ package batallanaval.model;
 
 import java.util.List;
 
-/** Conjunto de barcos de un jugador. Es la entrada de los criterios de terminacion. */
+/** Conjunto de barcos de un jugador */
 public class Fleet {
 
     private final List<Ship> ships;
@@ -16,8 +16,8 @@ public class Fleet {
     }
 
     /** Flota formada solo por los barcos del tipo indicado. */
-    public Fleet ofType(ShipType type) {
-        return new Fleet(ships.stream().filter(ship -> ship.type().equals(type)).toList());
+    public Fleet ofType(Class<? extends Ship> type) {
+        return new Fleet(ships.stream().filter(type::isInstance).toList());
     }
 
     public boolean isEmpty() {

@@ -3,27 +3,25 @@ package batallanaval.model;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.IntStream;
 
-/** Barco ubicado en el tablero. Sus posiciones salen de la forma de su tipo. */
-public class Ship {
+/**
+ * Barco ubicado en el tablero. Concentra el estado (dueno, posiciones e impactos);
+ * cada subclase fija su nombre, simbolo y longitud.
+ */
+public abstract class Ship {
 
     private final Player owner;
-    private final ShipType type;
     private final List<Position> positions;
     private final Set<Position> hits = new HashSet<>();
 
-    public Ship(Player owner, ShipType type, Position origin, Orientation orientation) {
+    protected Ship(Player owner, Position origin, Orientation orientation, int length) {
         this.owner = owner;
-        this.type = type;
-        this.positions = type.footprint(origin, orientation);
+        this.positions = footprint(origin, orientation, length);
     }
 
     public Player owner() {
         return owner;
-    }
-
-    public ShipType type() {
-        return type;
     }
 
     public List<Position> positions() {
@@ -49,4 +47,22 @@ public class Ship {
     public boolean isSunk() {
         return hits.size() == positions.size();
     }
+
+    /** Posiciones que ocupa el barco segun su longitud, sin validar limites. */
+    public List<Position> footprint(Position origin, Orientation orientation) {
+        return footprint(origin, orientation, length());
+    }
+
+    private static List<Position> footprint(Position origin, Orientation orientation, int length) {
+        boolean horizontal = orientation == Orientation.HORIZONTAL;
+        return IntStream.range(0, length)
+                .mapToObj(i -> horizontal ? origin.shifted(0, i) : origin.shifted(i, 0))
+                .toList();
+    }
+
+    public abstract String name();
+
+    public abstract String symbol();
+
+    public abstract int length();
 }

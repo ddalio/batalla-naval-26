@@ -33,12 +33,12 @@ public class Game {
      * Pre: no hubo disparos todavia (IllegalStateException) y la ubicacion es valida
      * (InvalidPlacementException).
      */
-    public void placeShip(Player player, ShipType type, Position origin, Orientation orientation) {
+    public void placeShip(Player player, Ship ship) {
         opponentOf(player); // valida que el jugador participe
         if (started) {
             throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
         }
-        board.place(player, type, origin, orientation);
+        board.place(ship);
     }
 
     /**
