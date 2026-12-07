@@ -32,6 +32,11 @@ application {
     mainClass = 'batallanaval.App'
 }
 
+// Permite jugar desde la terminal: la tarea run lee la entrada estandar
+tasks.named('run') {
+    standardInput = System.in
+}
+
 // Cucumber se ejecuta sobre la plataforma JUnit
 tasks.named('test') {
     useJUnitPlatform()
