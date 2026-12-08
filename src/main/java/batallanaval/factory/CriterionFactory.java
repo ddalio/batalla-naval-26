@@ -2,8 +2,8 @@ package batallanaval.factory;
 
 import batallanaval.rules.TerminationCriterion;
 
-/** Factory: crea el criterio de terminacion de una version del juego. */
+/** Creador del criterio de terminacion (Factory Method). */
 public interface CriterionFactory {
 
-    TerminationCriterion createTerminationCriterion();
+    public TerminationCriterion createTerminationCriterion();
 }

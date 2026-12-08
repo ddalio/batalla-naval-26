@@ -1,12 +1,16 @@
 package batallanaval.factory;
 
+import java.util.Collections;
+import java.util.List;
+
+import batallanaval.model.Capital;
+import batallanaval.model.Cruiser;
 import batallanaval.model.Generic;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
-import java.util.Collections;
-import java.util.List;
+import batallanaval.model.Submarine;
 
 /** Version 1: cinco barcos genericos de un casillero. */
 public class ClassicShipFactory implements ShipFactory {
@@ -15,16 +19,23 @@ public class ClassicShipFactory implements ShipFactory {
 
     @Override
     public List<Class<? extends Ship>> fleet() {
-        return Collections.<Class<? extends Ship>>nCopies(SHIPS_PER_PLAYER, Generic.class);
+        return Collections.nCopies(SHIPS_PER_PLAYER, ShipCatalog.GENERIC);
     }
 
     @Override
     public Ship create(Class<? extends Ship> type, Player owner, Position origin, Orientation orientation) {
-        try {
-            return type.getDeclaredConstructor(Player.class, Position.class, Orientation.class)
-                    .newInstance(owner, origin, orientation);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalArgumentException("No se pudo crear el barco " + type.getSimpleName(), e);
+        if (type == ShipCatalog.GENERIC) {
+            return new Generic(owner, origin, orientation);
         }
+        if (type == ShipCatalog.SUBMARINE) {
+            return new Submarine(owner, origin, orientation);
+        }
+        if (type == ShipCatalog.CRUISER) {
+            return new Cruiser(owner, origin, orientation);
+        }
+        if (type == ShipCatalog.CAPITAL) {
+            return new Capital(owner, origin, orientation);
+        }
+        throw new IllegalArgumentException("Tipo de barco desconocido: " + type.getSimpleName());
     }
 }
