@@ -1,6 +1,13 @@
 package batallanaval.view;
 
+import java.util.InputMismatchException;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+
 import batallanaval.controller.GameController;
+import batallanaval.factory.GameFactory;
+import batallanaval.factory.GameOption;
 import batallanaval.model.Board;
 import batallanaval.model.InvalidPlacementException;
 import batallanaval.model.Orientation;
@@ -8,9 +15,6 @@ import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
 import batallanaval.model.ShotResult;
-import java.util.InputMismatchException;
-import java.util.NoSuchElementException;
-import java.util.Scanner;
 
 /** Vista por consola. Es solo una de las vistas posibles del juego. */
 public class ConsoleView implements GameView {
@@ -36,6 +40,56 @@ public class ConsoleView implements GameView {
             playTurns();
         } catch (NoSuchElementException e) {
             System.out.println("Fin de la entrada. Partida interrumpida.");
+        }
+    }
+
+    @Override
+    public void showVersions(List<GameOption> options) {
+        System.out.println("Elige la version:");
+        for (int i = 0; i < options.size(); i++) {
+            System.out.println((i + 1) + ". " + options.get(i).label());
+        }
+        System.out.print("Opcion: ");
+    }
+
+    @Override
+    public GameFactory chooseVersion(List<GameOption> options) {
+        while (true) {
+            showVersions(options);
+            int index = readInt() - 1;
+            if (index < 0 || index >= options.size()) {
+                System.out.println("Opcion invalida.");
+                continue;
+            }
+            GameOption option = options.get(index);
+            String choice = option.needsChoice() ? chooseExtra(option) : null;
+            return option.create(choice);
+        }
+    }
+
+    private String chooseExtra(GameOption option) {
+        while (true) {
+            System.out.println("Elige el tipo objetivo:");
+            for (int i = 0; i < option.choices().size(); i++) {
+                System.out.println((i + 1) + ". " + option.choices().get(i));
+            }
+            System.out.print("Opcion: ");
+            int index = readInt() - 1;
+            if (index >= 0 && index < option.choices().size()) {
+                return option.choices().get(index);
+            }
+            System.out.println("Opcion invalida.");
+        }
+    }
+
+    private int readInt() {
+        while (true) {
+            try {
+                return scanner.nextInt();
+            } catch (InputMismatchException e) {
+                System.out.println("Entrada invalida. Usa un numero.");
+                scanner.nextLine();
+            }
         }
     }
 
