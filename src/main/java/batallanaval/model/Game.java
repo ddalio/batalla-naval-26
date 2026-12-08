@@ -1,5 +1,6 @@
 package batallanaval.model;
 
+import batallanaval.factory.GameFactory;
 import batallanaval.rules.TerminationCriterion;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,10 @@ public class Game {
     private Player current;
     private Player winner;
     private boolean started;
+
+    public Game(Board board, Player player1, Player player2, GameFactory factory) {
+        this(board, player1, player2, factory.createCriterionFactory().createTerminationCriterion());
+    }
 
     public Game(Board board, Player player1, Player player2, TerminationCriterion criterion) {
         this.board = board;

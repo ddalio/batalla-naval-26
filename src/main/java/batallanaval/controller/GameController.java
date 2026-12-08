@@ -1,6 +1,7 @@
 package batallanaval.controller;
 
 import batallanaval.factory.CriterionFactory;
+import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipFactory;
 import batallanaval.model.Board;
 import batallanaval.model.Game;
@@ -12,13 +13,17 @@ import batallanaval.model.Ship;
 import batallanaval.view.GameView;
 import java.util.List;
 
-/** Controlador: conecta la vista con el modelo y usa las factories para crear el juego. */
+/** Controlador: conecta la vista con el modelo y usa la Abstract Factory de la version. */
 public class GameController {
 
     private final Game game;
     private final ShipFactory shipFactory;
     private final List<Player> players;
     private GameView view;
+
+    public GameController(Board board, Player player1, Player player2, GameFactory factory) {
+        this(board, player1, player2, factory.createShipFactory(), factory.createCriterionFactory());
+    }
 
     public GameController(Board board, Player player1, Player player2,
             ShipFactory shipFactory, CriterionFactory criterionFactory) {
