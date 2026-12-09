@@ -3,8 +3,9 @@ package batallanaval.model;
 /** Barco generico de un casillero, usado en la version 1. */
 public class Generic extends Ship {
 
-    public Generic(Player owner, Position origin, Orientation orientation) {
-        super(owner, origin, orientation, 1);
+    public Generic(Player owner) {
+        super(owner);
+        super.length = 1;
     }
 
     @Override

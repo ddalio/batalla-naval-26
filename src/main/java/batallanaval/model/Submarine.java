@@ -3,8 +3,9 @@ package batallanaval.model;
 /** Submarino de un casillero. */
 public class Submarine extends Ship {
 
-    public Submarine(Player owner, Position origin, Orientation orientation) {
-        super(owner, origin, orientation, 1);
+    public Submarine(Player owner) {
+        super(owner);
+        super.length = 1;
     }
 
     @Override

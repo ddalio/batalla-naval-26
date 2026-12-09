@@ -56,7 +56,9 @@ public class Board {
      * Pre: todas las posiciones que ocupa estan dentro del tablero y libres,
      * si no lanza InvalidPlacementException y el tablero no cambia.
      */
-    public void place(Ship ship) {
+    public void place(Ship ship, Position origin, Orientation orientation) {
+        ship.setOrientation(orientation);
+        ship.setPositions(origin);
         // Se valida todo antes de escribir, para que un error no deje el barco a medias
         for (Position position : ship.positions()) {
             if (!isInside(position)) {

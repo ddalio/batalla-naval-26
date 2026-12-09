@@ -3,8 +3,9 @@ package batallanaval.model;
 /** Crucero de tres casilleros en linea. */
 public class Cruiser extends Ship {
 
-    public Cruiser(Player owner, Position origin, Orientation orientation) {
-        super(owner, origin, orientation, 3);
+    public Cruiser(Player owner) {
+        super(owner);
+        super.length = 3;
     }
 
     @Override

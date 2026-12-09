@@ -1,10 +1,11 @@
 package batallanaval.model;
 
-import batallanaval.factory.GameFactory;
-import batallanaval.rules.TerminationCriterion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import batallanaval.factory.GameFactory;
+import batallanaval.rules.TerminationCriterion;
 
 /**
  * Partida entre dos jugadores sobre un tablero compartido.
@@ -22,7 +23,7 @@ public class Game {
     private boolean started;
 
     public Game(Board board, Player player1, Player player2, GameFactory factory) {
-        this(board, player1, player2, factory.createCriterionFactory().createTerminationCriterion());
+        this(board, player1, player2, factory.createCriterion());
     }
 
     public Game(Board board, Player player1, Player player2, TerminationCriterion criterion) {
@@ -38,12 +39,12 @@ public class Game {
      * Pre: no hubo disparos todavia (IllegalStateException) y la ubicacion es valida
      * (InvalidPlacementException).
      */
-    public void placeShip(Player player, Ship ship) {
+    public void placeShip(Player player, Ship ship, Position origin, Orientation orientation) {
         opponentOf(player); // valida que el jugador participe
         if (started) {
             throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
         }
-        board.place(ship);
+        board.place(ship, origin, orientation);
     }
 
     /**

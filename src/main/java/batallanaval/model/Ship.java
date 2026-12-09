@@ -1,9 +1,10 @@
 package batallanaval.model;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 /**
  * Barco ubicado en el tablero. Concentra el estado (dueno, posiciones e impactos);
@@ -12,12 +13,13 @@ import java.util.stream.IntStream;
 public abstract class Ship {
 
     private final Player owner;
-    private final List<Position> positions;
-    private final Set<Position> hits = new HashSet<>();
+    private List<Position> positions;
+    private Orientation orientation;
+    private Set<Position> hits = new HashSet<>();
+    protected int length;
 
-    protected Ship(Player owner, Position origin, Orientation orientation, int length) {
+    protected Ship(Player owner) {
         this.owner = owner;
-        this.positions = footprint(origin, orientation, length);
     }
 
     public Player owner() {
@@ -26,6 +28,18 @@ public abstract class Ship {
 
     public List<Position> positions() {
         return positions;
+    }
+
+    public Orientation orientation() {
+        return orientation;
+    }
+    
+    public void setOrientation(Orientation orientation) {
+        this.orientation = orientation;
+    }
+
+    public void setPositions(Position origin) {
+        this.positions = footprint(origin, orientation, length());
     }
 
     public boolean occupies(Position position) {
@@ -47,17 +61,23 @@ public abstract class Ship {
     public boolean isSunk() {
         return hits.size() == positions.size();
     }
-
-    /** Posiciones que ocupa el barco segun su longitud, sin validar limites. */
-    public List<Position> footprint(Position origin, Orientation orientation) {
-        return footprint(origin, orientation, length());
-    }
-
+    
+    /** Devuelve las posiciones que ocupa el barco segun su longitud y orientacion. */
     private static List<Position> footprint(Position origin, Orientation orientation, int length) {
-        boolean horizontal = orientation == Orientation.HORIZONTAL;
-        return IntStream.range(0, length)
-                .mapToObj(i -> horizontal ? origin.shifted(0, i) : origin.shifted(i, 0))
-                .toList();
+        Objects.requireNonNull(origin, "origin no puede ser nulo");
+        Objects.requireNonNull(orientation, "orientation no puede ser nula");
+        if (length < 0) {
+            throw new IllegalArgumentException("length no puede ser negativa: " + length);
+        }
+
+        int rowStep = (orientation == Orientation.VERTICAL) ? 1 : 0;
+        int colStep = (orientation == Orientation.HORIZONTAL) ? 1 : 0;
+
+        List<Position> result = new ArrayList<>(length);
+        for (int i = 0; i < length; i++) {
+            result.add(origin.shifted(rowStep * i, colStep * i));
+        }
+        return List.copyOf(result);
     }
 
     public abstract String name();

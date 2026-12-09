@@ -3,8 +3,9 @@ package batallanaval.model;
 /** Capital de cinco casilleros en linea. */
 public class Capital extends Ship {
 
-    public Capital(Player owner, Position origin, Orientation orientation) {
-        super(owner, origin, orientation, 5);
+    public Capital(Player owner) {
+        super(owner);
+        super.length = 5;
     }
 
     @Override

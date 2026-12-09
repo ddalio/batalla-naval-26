@@ -38,43 +38,48 @@ package model {
   abstract class Ship <<abstract>> {
     - owner : Player
     - positions : List<Position>
+    - orientation : Orientation
     - hits : Set<Position>
-    # Ship(owner : Player, origin : Position, orientation : Orientation, length : int)
+    # length : int
+    # Ship(owner : Player)
     + owner() : Player
     + positions() : List<Position>
+    + orientation() : Orientation
+    + setOrientation(orientation : Orientation) : void
+    + setPositions(origin : Position) : void
     + occupies(position : Position) : boolean
     + hit(position : Position) : void
     + isHitAt(position : Position) : boolean
     + isSunk() : boolean
-    + footprint(origin : Position, orientation : Orientation) : List<Position>
+    - {static} footprint(origin : Position, orientation : Orientation, length : int) : List<Position>
     + {abstract} name() : String
     + {abstract} symbol() : String
     + {abstract} length() : int
   }
 
   class Generic {
-    + Generic(owner : Player, origin : Position, orientation : Orientation)
+    + Generic(owner : Player)
     + name() : String
     + symbol() : String
     + length() : int
   }
 
   class Submarine {
-    + Submarine(owner : Player, origin : Position, orientation : Orientation)
+    + Submarine(owner : Player)
     + name() : String
     + symbol() : String
     + length() : int
   }
 
   class Cruiser {
-    + Cruiser(owner : Player, origin : Position, orientation : Orientation)
+    + Cruiser(owner : Player)
     + name() : String
     + symbol() : String
     + length() : int
   }
 
   class Capital {
-    + Capital(owner : Player, origin : Position, orientation : Orientation)
+    + Capital(owner : Player)
     + name() : String
     + symbol() : String
     + length() : int
@@ -94,7 +99,7 @@ package model {
     + rows() : int
     + columns() : int
     + isInside(position : Position) : boolean
-    + place(ship : Ship) : void
+    + place(ship : Ship, Position position, Orientation orientation) : void
     + shipAt(position : Position) : Optional<Ship>
     + isHit(position : Position) : boolean
     + shoot(position : Position) : ShotResult
@@ -113,7 +118,7 @@ package model {
   class Game {
     - current : Player
     - winner : Player
-    + placeShip(player : Player, ship : Ship) : void
+    + placeShip(player : Player, ship : Ship, Position position, Orientation orientation) : void
     + shoot(target : Position) : ShotResult
     + currentPlayer() : Player
     + opponentOf(player : Player) : Player
@@ -129,6 +134,7 @@ package model {
   Ship <|-- Capital
 
   Ship --> "1" Player : owner
+  Ship --> "0..1" Orientation : orientation
   Ship ..> Position : positions
 
   Board "1" o-- "0..*" Ship
