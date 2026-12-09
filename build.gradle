@@ -84,8 +84,8 @@ dependencies {
     plantuml 'net.sourceforge.plantuml:plantuml:1.2026.10'
 }
 
-def umlV3 = file('etapas/uml-batalla-naval-v3.puml')
-def umlPng = file('etapas/uml-batalla-naval-v3.png')
+def umlV3 = file('etapas/uml-batalla-naval-v4.puml')
+def umlPng = file('etapas/uml-batalla-naval-v4.png')
 
 tasks.register('generateUml', JavaExec) {
     group = 'documentation'

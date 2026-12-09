@@ -1,7 +1,15 @@
 package batallanaval.factory;
 
+import batallanaval.rules.TerminationCriterion;
+
 /** Version 3: gana quien hunde toda la flota enemiga o su Capital, lo que ocurra primero. */
 public class FleetOrCapitalGameFactory implements GameFactory {
+
+    private final CriterionFactory criterionFactory;
+
+    public FleetOrCapitalGameFactory() {
+        this.criterionFactory = new FleetOrCapitalCriterionFactory();
+    }
 
     @Override
     public ShipFactory createShipFactory() {
@@ -9,7 +17,7 @@ public class FleetOrCapitalGameFactory implements GameFactory {
     }
 
     @Override
-    public CriterionFactory createCriterionFactory() {
-        return new FleetOrCapitalCriterionFactory();
+    public TerminationCriterion createCriterion() {
+        return criterionFactory.createTerminationCriterion();
     }
 }
