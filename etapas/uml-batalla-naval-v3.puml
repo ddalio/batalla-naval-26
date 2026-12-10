@@ -193,8 +193,8 @@ package factory {
     + {static} standardFleet() : List<Class<? extends Ship>>
   }
 
-  interface ShipFactory <<Factory>> {
-    + fleet() : List<Class<? extends Ship>>
+  abstract ShipFactory <<Factory>> {
+    + {abstract} fleet() : List<Class<? extends Ship>>
     + create(type : Class<? extends Ship>, owner : Player, origin : Position, orientation : Orientation) : Ship
   }
 
