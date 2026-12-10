@@ -143,7 +143,9 @@ public class ConsoleView implements GameView {
 
     @Override
     public void showBoard(Board board) {
-        System.out.println(board.format());
+        //System.out.println(board.format());
+        System.out.println(controller.showBoard());
+
     }
 
     @Override

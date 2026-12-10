@@ -1,5 +1,7 @@
 package batallanaval.controller;
 
+import java.util.List;
+
 import batallanaval.model.Board;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidShotException;
@@ -8,7 +10,6 @@ import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
 import batallanaval.view.GameView;
-import java.util.List;
 
 /** Controlador: conecta la vista con el modelo ya configurado por su factory. */
 public class GameController {
@@ -46,6 +47,12 @@ public class GameController {
             if (!game.isOver()) {
                 view.showTurn(game.currentPlayer());
             }
+        }
+    }
+/// cambiar
+    public void showBoard() {
+        if (view != null) {
+            view.showBoard(game.board());
         }
     }
 
