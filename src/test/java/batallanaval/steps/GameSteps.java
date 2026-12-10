@@ -1,5 +1,9 @@
 package batallanaval.steps;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -21,9 +25,6 @@ import io.cucumber.datatable.DataTable;
 import io.cucumber.java.es.Cuando;
 import io.cucumber.java.es.Dado;
 import io.cucumber.java.es.Entonces;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /** Pasos que conectan los escenarios Gherkin con el juego. */
 public class GameSteps {
@@ -61,8 +62,7 @@ public class GameSteps {
     public void theBoardStartsAs(String board) {
         BoardParser parser = new BoardParser(
                 List.of(player1, player2), ShipCatalog.all(), factory.createShipFactory());
-        game = new Game(parser.parse(board), player1, player2,
-                factory.createCriterionFactory().createTerminationCriterion());
+        game = new Game(parser.parse(board), player1, player2, factory);
     }
 
     @Entonces("la flota a ubicar es {string}")

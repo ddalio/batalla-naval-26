@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import batallanaval.controller.GameController;
 import batallanaval.factory.GameCatalog;
-import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
 import batallanaval.factory.ShipFactory;
 import batallanaval.factory.StandardShipFactory;
 import batallanaval.model.Board;
+import batallanaval.model.Game;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
@@ -30,10 +30,9 @@ public class MvcSteps {
 
     @Dado("un controlador de la versión {int}")
     public void aControllerForVersion(int version) {
-        GameFactory factory = GameCatalog.forVersion(version);
+        Game game = new Game(new Board(6, 7), player1, player2, GameCatalog.forVersion(version));
         view = new FakeGameView();
-        controller = new GameController(new Board(6, 7), player1, player2,
-                factory.createShipFactory(), factory.createCriterionFactory());
+        controller = new GameController(game);
         controller.setView(view);
     }
 

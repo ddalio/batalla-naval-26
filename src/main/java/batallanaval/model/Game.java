@@ -1,10 +1,12 @@
 package batallanaval.model;
 
-import batallanaval.factory.GameFactory;
-import batallanaval.rules.TerminationCriterion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import batallanaval.factory.GameFactory;
+import batallanaval.factory.ShipFactory;
+import batallanaval.rules.TerminationCriterion;
 
 /**
  * Partida entre dos jugadores sobre un tablero compartido.
@@ -15,6 +17,7 @@ public class Game {
     private final Board board;
     private final Player player1;
     private final Player player2;
+    private final ShipFactory shipFactory;
     private final TerminationCriterion criterion;
     private final List<GameObserver> observers = new ArrayList<>();
     private Player current;
@@ -22,28 +25,25 @@ public class Game {
     private boolean started;
 
     public Game(Board board, Player player1, Player player2, GameFactory factory) {
-        this(board, player1, player2, factory.createCriterionFactory().createTerminationCriterion());
-    }
-
-    public Game(Board board, Player player1, Player player2, TerminationCriterion criterion) {
         this.board = board;
         this.player1 = player1;
         this.player2 = player2;
-        this.criterion = criterion;
+        this.shipFactory = factory.createShipFactory();
+        this.criterion = factory.createCriterionFactory().createTerminationCriterion();
         this.current = player1;
     }
 
     /**
-     * Ubica un barco del jugador.
+     * Crea y ubica un barco del jugador.
      * Pre: no hubo disparos todavia (IllegalStateException) y la ubicacion es valida
      * (InvalidPlacementException).
      */
-    public void placeShip(Player player, Ship ship) {
+    public void placeShip(Player player, Class<? extends Ship> type, Position origin, Orientation orientation) {
         opponentOf(player); // valida que el jugador participe
         if (started) {
             throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
         }
-        board.place(ship);
+        board.place(shipFactory.create(type, player, origin, orientation));
     }
 
     /**
@@ -102,6 +102,21 @@ public class Game {
 
     public Board board() {
         return board;
+    }
+
+    public List<Player> players() {
+        return List.of(player1, player2);
+    }
+
+    /** Flota que cada jugador debe ubicar segun la version. */
+    public List<Class<? extends Ship>> fleet() {
+        return shipFactory.fleet();
+    }
+
+    /** Descripcion breve del barco para pedir su ubicacion por consola. */
+    public String describeShip(Class<? extends Ship> type) {
+        Ship sample = shipFactory.create(type, player1, new Position(0, 0), Orientation.HORIZONTAL);
+        return sample.name() + " (largo " + sample.length() + ")";
     }
 
     public void addObserver(GameObserver observer) {

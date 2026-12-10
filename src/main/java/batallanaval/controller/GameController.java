@@ -1,8 +1,5 @@
 package batallanaval.controller;
 
-import batallanaval.factory.CriterionFactory;
-import batallanaval.factory.GameFactory;
-import batallanaval.factory.ShipFactory;
 import batallanaval.model.Board;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidShotException;
@@ -13,23 +10,14 @@ import batallanaval.model.Ship;
 import batallanaval.view.GameView;
 import java.util.List;
 
-/** Controlador: conecta la vista con el modelo y usa la Abstract Factory de la version. */
+/** Controlador: conecta la vista con el modelo ya configurado por su factory. */
 public class GameController {
 
     private final Game game;
-    private final ShipFactory shipFactory;
-    private final List<Player> players;
     private GameView view;
 
-    public GameController(Board board, Player player1, Player player2, GameFactory factory) {
-        this(board, player1, player2, factory.createShipFactory(), factory.createCriterionFactory());
-    }
-
-    public GameController(Board board, Player player1, Player player2,
-            ShipFactory shipFactory, CriterionFactory criterionFactory) {
-        this.shipFactory = shipFactory;
-        this.players = List.of(player1, player2);
-        this.game = new Game(board, player1, player2, criterionFactory.createTerminationCriterion());
+    public GameController(Game game) {
+        this.game = game;
     }
 
     /** Registra la vista para que reciba las notificaciones del juego. */
@@ -40,8 +28,7 @@ public class GameController {
 
     public void placeShip(Player player, Class<? extends Ship> type,
             int row, int column, Orientation orientation) {
-        Ship ship = shipFactory.create(type, player, new Position(row, column), orientation);
-        game.placeShip(player, ship);
+        game.placeShip(player, type, new Position(row, column), orientation);
     }
 
     public void handleShot(int row, int column) {
@@ -70,17 +57,16 @@ public class GameController {
     }
 
     public List<Player> players() {
-        return players;
+        return game.players();
     }
 
     public List<Class<? extends Ship>> fleet() {
-        return shipFactory.fleet();
+        return game.fleet();
     }
 
     /** Descripcion breve del barco para pedir su ubicacion por consola. */
     public String describeShip(Class<? extends Ship> type) {
-        Ship sample = shipFactory.create(type, players.get(0), new Position(0, 0), Orientation.HORIZONTAL);
-        return sample.name() + " (largo " + sample.length() + ")";
+        return game.describeShip(type);
     }
 
     public Board board() {

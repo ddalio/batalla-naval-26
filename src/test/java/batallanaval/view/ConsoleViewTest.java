@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import batallanaval.controller.GameController;
 import batallanaval.factory.GameCatalog;
-import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
 import batallanaval.model.Board;
+import batallanaval.model.Game;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import java.io.ByteArrayOutputStream;
@@ -32,9 +32,8 @@ class ConsoleViewTest {
         System.setOut(new PrintStream(output));
         player1 = new Player(1, "Jugador 1");
         player2 = new Player(2, "Jugador 2");
-        GameFactory factory = GameCatalog.forVersion(1);
-        controller = new GameController(new Board(6, 7), player1, player2,
-                factory.createShipFactory(), factory.createCriterionFactory());
+        Game game = new Game(new Board(6, 7), player1, player2, GameCatalog.forVersion(1));
+        controller = new GameController(game);
     }
 
     @AfterEach

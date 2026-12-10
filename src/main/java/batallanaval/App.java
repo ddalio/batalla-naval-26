@@ -4,6 +4,7 @@ import batallanaval.controller.GameController;
 import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
 import batallanaval.model.Board;
+import batallanaval.model.Game;
 import batallanaval.model.Player;
 import batallanaval.view.ConsoleView;
 import java.util.NoSuchElementException;
@@ -27,7 +28,8 @@ public class App {
                 break;
             }
 
-            GameController controller = new GameController(new Board(6, 7), player1, player2, factory);
+            Game game = new Game(new Board(6, 7), player1, player2, factory);
+            GameController controller = new GameController(game);
             ConsoleView view = new ConsoleView(controller, scanner);
             controller.setView(view);
             view.run();
