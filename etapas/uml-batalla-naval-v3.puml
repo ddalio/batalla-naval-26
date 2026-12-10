@@ -111,15 +111,21 @@ package model {
   }
 
   class Game {
+    - shipFactory : ShipFactory
+    - criterion : TerminationCriterion
     - current : Player
     - winner : Player
-    + placeShip(player : Player, ship : Ship) : void
+    + Game(board : Board, player1 : Player, player2 : Player, factory : GameFactory)
+    + placeShip(player : Player, type : Class<? extends Ship>, origin : Position, orientation : Orientation) : void
     + shoot(target : Position) : ShotResult
     + currentPlayer() : Player
     + opponentOf(player : Player) : Player
     + isOver() : boolean
     + winner() : Optional<Player>
     + board() : Board
+    + players() : List<Player>
+    + fleet() : List<Class<? extends Ship>>
+    + describeShip(type : Class<? extends Ship>) : String
     + addObserver(observer : GameObserver) : void
   }
 
@@ -141,6 +147,8 @@ package model {
   Game --> "1" Board
   Game --> "2" Player
   Game --> "0..*" GameObserver
+  Game --> "1" ShipFactory : crea barcos
+  Game ..> GameFactory : se configura con
 }
 
 ' =====================================================================
@@ -168,7 +176,7 @@ package rules {
   AnyOf o-- "1..*" TerminationCriterion
 }
 
-Game --> "1" TerminationCriterion
+Game --> "1" TerminationCriterion : consulta victoria
 TerminationCriterion ..> Fleet
 
 ' =====================================================================
@@ -217,6 +225,20 @@ package factory {
     - target : Class<? extends Ship>
   }
 
+  ' Catalogo: unico punto de seleccion y creacion de versiones.
+  class GameOption <<record>> {
+    + label : String
+    + choices : List<String>
+    + needsChoice() : boolean
+    + create(choice : String) : GameFactory
+  }
+
+  class GameCatalog <<catalog>> {
+    + {static} options() : List<GameOption>
+    + {static} forVersion(version : int) : GameFactory
+    + {static} forVersion(version : int, targetType : String) : GameFactory
+  }
+
   ShipFactory <|.. ClassicShipFactory
   ShipFactory <|.. StandardShipFactory
 
@@ -244,6 +266,12 @@ package factory {
   ShipFactory ..> Ship : <<create>>
   CriterionFactory ..> TerminationCriterion : <<create>>
   ShipCatalog ..> Ship : clases de barcos
+
+  GameCatalog ..> GameOption : <<create>>
+  GameCatalog ..> GameFactory : <<create>>
+  GameCatalog ..> ShipCatalog : flota y tipos
+  GameCatalog ..> StandardShipFactory : usa de muestra
+  GameOption ..> GameFactory : construye
 }
 
 ' =====================================================================
@@ -251,9 +279,19 @@ package factory {
 ' =====================================================================
 package controller {
   class GameController {
+    - game : Game
+    - view : GameView
+    + GameController(game : Game)
+    + setView(view : GameView) : void
     + placeShip(player : Player, type : Class<? extends Ship>, row : int, column : int, orientation : Orientation) : void
     + handleShot(row : int, column : int) : void
     + start() : void
+    + players() : List<Player>
+    + fleet() : List<Class<? extends Ship>>
+    + describeShip(type : Class<? extends Ship>) : String
+    + board() : Board
+    + currentPlayer() : Player
+    + isOver() : boolean
   }
 }
 
@@ -263,25 +301,40 @@ package view {
     + showBoard(board : Board) : void
     + showTurn(player : Player) : void
     + showError(message : String) : void
+    + showVersions(options : List<GameOption>) : void
+    + chooseVersion(options : List<GameOption>) : GameFactory
   }
 
   class ConsoleView {
+    - controller : GameController
+    - scanner : Scanner
     + run() : void
+    + showVersions(options : List<GameOption>) : void
+    + chooseVersion(options : List<GameOption>) : GameFactory
+  }
+
+  class ConsoleMenu {
+    - scanner : Scanner
+    + choose(options : List<GameOption>) : GameFactory
   }
 
   GameView --|> GameObserver
   GameView <|.. ConsoleView
   ConsoleView ..> Board : format()
+  ConsoleView ..> GameOption
+  ConsoleView ..> GameFactory
+  ConsoleMenu ..> GameOption
+  ConsoleMenu ..> GameFactory
 }
 
 GameController --> "1" Game
 GameController --> "1" GameView
-GameController --> "1" ShipFactory : crea la flota
-GameController ..> CriterionFactory : crea el criterio
 ConsoleView --> "1" GameController
 
 class App <<main>>
+App ..> GameCatalog : options()
 App ..> GameFactory : elige la version
+App ..> Game : <<create>>
 App ..> GameController : <<create>>
 App ..> ConsoleView : <<create>>
 
@@ -314,11 +367,25 @@ end note
 
 note bottom of Game
   Unico dueño del turno y del ganador.
+  Se configura con GameFactory: de ella obtiene
+  la ShipFactory (crea los barcos al ubicarlos)
+  y el TerminationCriterion de la version.
   Rechaza disparos a barcos propios.
   Si el disparo da HIT o SUNK, el mismo
   jugador sigue; si da WATER, pasa el turno.
   Tras cada impacto consulta el criterio
   sobre la flota del oponente.
+end note
+
+note bottom of GameController
+  No conoce factories ni crea barcos:
+  recibe un Game ya configurado y delega en el.
+end note
+
+note bottom of GameCatalog
+  Unico punto de seleccion y creacion de versiones:
+  forVersion(int) y forVersion(int, String).
+  options() arma el catalogo del menu.
 end note
 
 note bottom of Board
