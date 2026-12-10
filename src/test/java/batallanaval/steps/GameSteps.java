@@ -129,7 +129,7 @@ public class GameSteps {
 
     @Entonces("el estado del tablero es")
     public void theBoardIs(String expectedBoard) {
-        assertEquals(expectedBoard.strip(), game.board().format());
+        assertEquals(expectedBoard.stripTrailing(), game.board().format());
     }
 
     // Un disparo rechazado no se propaga: se guarda para que un paso Entonces lo compruebe

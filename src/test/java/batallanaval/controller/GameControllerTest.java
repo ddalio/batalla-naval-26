@@ -65,7 +65,7 @@ class GameControllerTest {
 
         assertEquals(ShotResult.SUNK, view.lastResult());
         assertEquals(player1, view.lastTurn());
-        assertTrue(view.lastBoard().format().startsWith("XX"));
+        assertTrue(view.lastBoard().isHit(new Position(0, 0)));
     }
 
     @Test
