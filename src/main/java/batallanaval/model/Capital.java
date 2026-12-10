@@ -22,4 +22,8 @@ public class Capital extends Ship {
     public int length() {
         return 5;
     }
+
+    public ShipCatalog type() {
+        return ShipCatalog.CAPITAL;
+    }
 }

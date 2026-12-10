@@ -1,5 +1,6 @@
 package batallanaval.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Conjunto de barcos de un jugador */
@@ -16,8 +17,16 @@ public class Fleet {
     }
 
     /** Flota formada solo por los barcos del tipo indicado. */
-    public Fleet ofType(Class<? extends Ship> type) {
-        return new Fleet(ships.stream().filter(type::isInstance).toList());
+    public Fleet ofType(ShipCatalog type) {
+        List<Ship> matchingShips = new ArrayList<>();
+        if (type != null) {
+            for (Ship ship : ships) {
+                if (ship.type() == type) {
+                    matchingShips.add(ship);
+                }
+            }
+        }
+        return new Fleet(matchingShips);
     }
 
     public boolean isEmpty() {

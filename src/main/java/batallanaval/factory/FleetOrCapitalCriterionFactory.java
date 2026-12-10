@@ -1,5 +1,6 @@
 package batallanaval.factory;
 
+import batallanaval.model.ShipCatalog;
 import batallanaval.rules.AnyOf;
 import batallanaval.rules.FleetSunk;
 import batallanaval.rules.TerminationCriterion;

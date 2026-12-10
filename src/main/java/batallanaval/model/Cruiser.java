@@ -22,4 +22,8 @@ public class Cruiser extends Ship {
     public int length() {
         return 3;
     }
+
+    public ShipCatalog type() {
+        return ShipCatalog.CRUISER;
+    }
 }

@@ -11,13 +11,15 @@ import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
 import batallanaval.view.GameView;
+
 import java.util.List;
+
+import batallanaval.model.ShipCatalog;
 
 /** Controlador: conecta la vista con el modelo y usa la Abstract Factory de la version. */
 public class GameController {
 
     private final Game game;
-    private final ShipFactory shipFactory;
     private final List<Player> players;
     private GameView view;
 
@@ -38,10 +40,9 @@ public class GameController {
         game.addObserver(view);
     }
 
-    public void placeShip(Player player, Class<? extends Ship> type,
-            int row, int column, Orientation orientation) {
-        Ship ship = shipFactory.create(type, player, new Position(row, column), orientation);
-        game.placeShip(player, ship);
+    public void placeShip(Player player, ShipCatalog type, int row, int column, Orientation orientation) {
+        Position origin = new Position(row, column);
+        game.placeShip(player, type, origin, orientation);
     }
 
     public void handleShot(int row, int column) {

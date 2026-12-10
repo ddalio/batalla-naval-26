@@ -12,8 +12,8 @@ public class ClassicGameFactory implements GameFactory {
     }
 
     @Override
-    public ShipFactory createShipFactory() {
-        return new ClassicShipFactory();
+    public Ship createShip(ShipCatalog type) {
+        return new ClassicShipFactory().create(type, null);
     }
 
     @Override

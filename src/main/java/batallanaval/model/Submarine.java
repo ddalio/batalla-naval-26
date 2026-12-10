@@ -1,11 +1,11 @@
 package batallanaval.model;
 
-/** Submarino de un casillero. */
+/** Submarino de dos casilleros. */
 public class Submarine extends Ship {
 
     public Submarine(Player owner) {
         super(owner);
-        super.length = 1;
+        super.length = 2;
     }
 
     @Override
@@ -20,6 +20,10 @@ public class Submarine extends Ship {
 
     @Override
     public int length() {
-        return 1;
+        return 2;
+    }
+
+    public ShipCatalog type() {
+        return ShipCatalog.SUBMARINE;
     }
 }

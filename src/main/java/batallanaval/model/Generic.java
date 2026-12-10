@@ -22,4 +22,8 @@ public class Generic extends Ship {
     public int length() {
         return 1;
     }
+
+    public ShipCatalog type() {
+        return ShipCatalog.GENERIC;
+    }
 }

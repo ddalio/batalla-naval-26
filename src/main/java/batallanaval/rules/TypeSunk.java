@@ -1,10 +1,15 @@
 package batallanaval.rules;
 
 import batallanaval.model.Fleet;
-import batallanaval.model.Ship;
+import batallanaval.model.ShipCatalog;
 
 /** Se cumple cuando el enemigo tiene barcos del tipo indicado y todos estan hundidos. */
-public record TypeSunk(Class<? extends Ship> target) implements TerminationCriterion {
+public class TypeSunk implements TerminationCriterion {
+    private final ShipCatalog target;
+
+    public TypeSunk(ShipCatalog target) {
+        this.target = target;
+    }
 
     @Override
     public boolean isMet(Fleet enemyFleet) {

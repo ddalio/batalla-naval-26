@@ -82,6 +82,8 @@ public abstract class Ship {
 
     public abstract String name();
 
+    public abstract ShipCatalog type();
+
     public abstract String symbol();
 
     public abstract int length();
