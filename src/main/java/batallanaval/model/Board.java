@@ -83,9 +83,11 @@ public class Board {
 
     /** Verdadero si hay un barco en la posicion y ya fue impactada en ella. */
     public boolean isHit(Position position) {
-        return shipAt(position)
-                .map(ship -> ship.isHitAt(position))
-                .orElse(false);
+        Ship ship = shipAt(position).orElse(null);
+        if (ship == null) {
+            return false;
+        }   
+        return ship.isHitAt(position);
     }
 
     /**

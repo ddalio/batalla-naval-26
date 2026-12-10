@@ -1,5 +1,6 @@
 package batallanaval.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Conjunto de barcos de un jugador */
@@ -17,7 +18,15 @@ public class Fleet {
 
     /** Flota formada solo por los barcos del tipo indicado. */
     public Fleet ofType(Class<? extends Ship> type) {
-        return new Fleet(ships.stream().filter(type::isInstance).toList());
+        List<Ship> shipOfType = new ArrayList<>();
+
+        for (Ship ship : ships) {
+            if (ship.getClass().equals(type)) {
+                shipOfType.add(ship);
+            }
+        }
+
+        return new Fleet(shipOfType);
     }
 
     public boolean isEmpty() {
@@ -26,6 +35,12 @@ public class Fleet {
 
     /** Verdadero si todos los barcos estan hundidos (en una flota vacia tambien). */
     public boolean isSunk() {
-        return ships.stream().allMatch(Ship::isSunk);
+        for (Ship ship : ships) {
+            if (!ship.isSunk()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

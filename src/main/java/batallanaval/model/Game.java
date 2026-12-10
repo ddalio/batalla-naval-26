@@ -43,7 +43,8 @@ public class Game {
         if (started) {
             throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
         }
-        board.place(shipFactory.create(type, player, origin, orientation));
+        Ship ship = shipFactory.create(type, player, origin, orientation);
+        board.place(ship);
     }
 
     /**
@@ -70,10 +71,8 @@ public class Game {
             winner = shooter;
         }
 
-        observers.forEach(observer -> observer.onShot(shooter, target, result));
-        if (winner != null) {
-            observers.forEach(observer -> observer.onGameOver(winner));
-        }
+        notifyObservers(shooter, target, result);
+        
         return result;
     }
 
@@ -121,5 +120,14 @@ public class Game {
 
     public void addObserver(GameObserver observer) {
         observers.add(observer);
+    }
+
+    public void notifyObservers(Player shooter, Position target, ShotResult result) {
+        for(GameObserver o : observers) {
+            o.onShot(shooter, target, result);
+            if (winner != null) {
+                o.onGameOver(winner);
+            }
+        }
     }
 }
