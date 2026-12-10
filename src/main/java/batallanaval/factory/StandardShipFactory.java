@@ -10,11 +10,11 @@ public class StandardShipFactory extends ShipFactory {
     @Override
     public  List<ShipCatalog> fleet(){
         return List.of(
-            ShipCatalog.GENERIC,
-            ShipCatalog.GENERIC,
-            ShipCatalog.GENERIC,
-            ShipCatalog.GENERIC,
-            ShipCatalog.GENERIC
+            super.create(ShipCatalog.GENERIC)
+            super.create(ShipCatalog.GENERIC),
+            this.create(ShipCatalog.GENERIC),
+            this.create(ShipCatalog.GENERIC),
+            this.create(ShipCatalog.GENERIC)
         );
     }
 }
