@@ -1,19 +1,23 @@
 package batallanaval.steps;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
 import batallanaval.factory.ShipFactory;
+import batallanaval.model.Board;
 import batallanaval.model.Game;
+import batallanaval.model.InvalidPlacementException;
 import batallanaval.model.InvalidShotException;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
@@ -42,6 +46,7 @@ public class GameSteps {
     private Game game;
     private ShotResult lastResult;
     private InvalidShotException lastError;
+    private RuntimeException lastPlacementError;
     private IllegalArgumentException factoryError;
 
     @Dado("que se juega la versión {int}")
@@ -58,11 +63,21 @@ public class GameSteps {
         }
     }
 
+    @Dado("un tablero de {int} filas y {int} columnas para la versión {int}")
+    public void aBoardForVersion(int rows, int columns, int version) {
+        factory = GameCatalog.forVersion(version);
+        game = new Game(new Board(rows, columns), player1, player2, factory);
+        lastResult = null;
+        lastError = null;
+        lastPlacementError = null;
+    }
+
     @Dado("el tablero del juego comienza en el estado")
     public void theBoardStartsAs(String board) {
         BoardParser parser = new BoardParser(
                 List.of(player1, player2), ShipCatalog.all(), factory.createShipFactory());
         game = new Game(parser.parse(board), player1, player2, factory);
+        lastPlacementError = null;
     }
 
     @Entonces("la flota a ubicar es {string}")
@@ -101,6 +116,47 @@ public class GameSteps {
         assertNotNull(lastError, "Se esperaba que el disparo fuera rechazado");
     }
 
+    @Cuando("el Jugador {int} intenta ubicar un {word} {word} en la fila {int}, columna {int}")
+    public void playerTriesToPlaceShip(int playerId, String typeName,
+            String orientationName, int row, int column) {
+        try {
+            placeShip(playerId, typeName, orientationName, row, column);
+            lastPlacementError = null;
+        } catch (InvalidPlacementException | IllegalArgumentException | IllegalStateException e) {
+            lastPlacementError = e;
+        }
+    }
+
+    @Dado("el Jugador {int} ubicó un {word} {word} en la fila {int}, columna {int}")
+    public void playerPlacedShip(int playerId, String typeName,
+            String orientationName, int row, int column) {
+        placeShip(playerId, typeName, orientationName, row, column);
+        lastPlacementError = null;
+    }
+
+    @Entonces("la ubicación es aceptada")
+    public void placementIsAccepted() {
+        assertNull(lastPlacementError, "Se esperaba que la ubicación fuera aceptada");
+    }
+
+    @Entonces("la ubicación es rechazada por una posición inválida")
+    public void placementIsRejectedByPosition() {
+        assertTrue(lastPlacementError instanceof InvalidPlacementException,
+                "Se esperaba InvalidPlacementException pero fue: " + lastPlacementError);
+    }
+
+    @Entonces("la ubicación es rechazada porque el jugador no participa")
+    public void placementIsRejectedByPlayer() {
+        assertTrue(lastPlacementError instanceof IllegalArgumentException,
+                "Se esperaba IllegalArgumentException pero fue: " + lastPlacementError);
+    }
+
+    @Entonces("la ubicación es rechazada porque el juego ya comenzó")
+    public void placementIsRejectedBecauseGameStarted() {
+        assertTrue(lastPlacementError instanceof IllegalStateException,
+                "Se esperaba IllegalStateException pero fue: " + lastPlacementError);
+    }
+
     @Entonces("es el turno del Jugador {int}")
     public void itIsTurnOf(int playerId) {
         assertEquals(playerId, game.currentPlayer().id());
@@ -121,6 +177,35 @@ public class GameSteps {
     @Entonces("el estado del tablero es")
     public void theBoardIs(String expectedBoard) {
         assertEquals(expectedBoard.stripTrailing(), game.board().format());
+    }
+
+    private void placeShip(int playerId, String typeName,
+            String orientationName, int row, int column) {
+        game.placeShip(playerById(playerId), typeNamed(typeName),
+                new Position(row, column), orientationNamed(orientationName));
+    }
+
+    private Player playerById(int playerId) {
+        if (playerId == player1.id()) {
+            return player1;
+        }
+        if (playerId == player2.id()) {
+            return player2;
+        }
+        return new Player(playerId, "Jugador " + playerId);
+    }
+
+    private Class<? extends Ship> typeNamed(String name) {
+        ShipFactory shipFactory = factory.createShipFactory();
+        return ShipCatalog.all().stream()
+                .filter(type -> shipFactory.create(type, player1, new Position(0, 0), Orientation.HORIZONTAL)
+                        .name().equalsIgnoreCase(name))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Tipo de barco desconocido: " + name));
+    }
+
+    private Orientation orientationNamed(String name) {
+        return Orientation.valueOf(name.toUpperCase(Locale.ROOT));
     }
 
     // Un disparo rechazado no se propaga: se guarda para que un paso Entonces lo compruebe
