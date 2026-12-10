@@ -27,4 +27,8 @@ public final class ShipCatalog {
     public static List<Class<? extends Ship>> standardFleet() {
         return List.<Class<? extends Ship>>of(SUBMARINE, CRUISER, CAPITAL);
     }
+    /** Flota con un capital y varios submarinos y cruceros */
+    public static List<Class<? extends Ship>> capitalAndFleet() {
+        return List.<Class<? extends Ship>>of(SUBMARINE, SUBMARINE, CRUISER, CRUISER, CAPITAL);
+    }
 }

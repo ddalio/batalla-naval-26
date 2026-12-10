@@ -5,7 +5,7 @@ public class FleetOrCapitalGameFactory implements GameFactory {
 
     @Override
     public ShipFactory createShipFactory() {
-        return new StandardShipFactory();
+        return new CapitalAndFleetFactory();
     }
 
     @Override

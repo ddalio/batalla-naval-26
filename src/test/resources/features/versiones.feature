@@ -9,7 +9,7 @@ Característica: Versiones del juego
       | version | flota                                  |
       | 1       | Barco, Barco, Barco, Barco, Barco      |
       | 2       | Submarino, Crucero, Capital            |
-      | 3       | Submarino, Crucero, Capital            |
+      | 3       | Submarino, Submarino, Crucero, Crucero, Capital            |
 
   Esquema del escenario: La versión 4 permite elegir cualquier tipo de la flota
     Dado que se juega la versión 4 buscando el tipo "<tipo>"
