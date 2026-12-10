@@ -5,14 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import batallanaval.factory.CapitalGameFactory;
-import batallanaval.factory.ClassicGameFactory;
-import batallanaval.factory.FleetOrCapitalGameFactory;
+import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
 import batallanaval.factory.ShipFactory;
-import batallanaval.factory.StandardShipFactory;
-import batallanaval.factory.TypeHuntGameFactory;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidShotException;
 import batallanaval.model.Orientation;
@@ -41,7 +37,7 @@ public class GameSteps {
     private final Player player2 = new Player(2, "Jugador 2");
 
     // Por defecto rige la version 1; un paso "Dado que se juega la version..." la cambia
-    private GameFactory factory = new ClassicGameFactory();
+    private GameFactory factory = GameCatalog.forVersion(1);
     private Game game;
     private ShotResult lastResult;
     private InvalidShotException lastError;
@@ -49,18 +45,13 @@ public class GameSteps {
 
     @Dado("que se juega la versión {int}")
     public void versionIs(int version) {
-        factory = switch (version) {
-            case 1 -> new ClassicGameFactory();
-            case 2 -> new CapitalGameFactory();
-            case 3 -> new FleetOrCapitalGameFactory();
-            default -> throw new IllegalArgumentException("Version desconocida: " + version);
-        };
+        factory = GameCatalog.forVersion(version);
     }
 
     @Dado("que se juega la versión 4 buscando el tipo {string}")
     public void versionFourHuntingType(String typeName) {
         try {
-            factory = new TypeHuntGameFactory(typeNamed(typeName));
+            factory = GameCatalog.forVersion(4, typeName);
         } catch (IllegalArgumentException e) {
             factoryError = e;
         }
@@ -146,13 +137,5 @@ public class GameSteps {
 
     private String shipName(ShipFactory shipFactory, Class<? extends Ship> type) {
         return shipFactory.create(type, player1, new Position(0, 0), Orientation.HORIZONTAL).name();
-    }
-
-    private Class<? extends Ship> typeNamed(String name) {
-        ShipFactory shipFactory = new StandardShipFactory();
-        return ShipCatalog.all().stream()
-                .filter(type -> shipName(shipFactory, type).equalsIgnoreCase(name))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Tipo de barco desconocido: " + name));
     }
 }

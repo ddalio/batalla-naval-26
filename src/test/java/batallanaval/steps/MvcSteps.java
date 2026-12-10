@@ -4,9 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import batallanaval.controller.GameController;
-import batallanaval.factory.CapitalGameFactory;
-import batallanaval.factory.ClassicGameFactory;
-import batallanaval.factory.FleetOrCapitalGameFactory;
+import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
 import batallanaval.factory.ShipFactory;
@@ -32,12 +30,7 @@ public class MvcSteps {
 
     @Dado("un controlador de la versión {int}")
     public void aControllerForVersion(int version) {
-        GameFactory factory = switch (version) {
-            case 1 -> new ClassicGameFactory();
-            case 2 -> new CapitalGameFactory();
-            case 3 -> new FleetOrCapitalGameFactory();
-            default -> throw new IllegalArgumentException("Version desconocida: " + version);
-        };
+        GameFactory factory = GameCatalog.forVersion(version);
         view = new FakeGameView();
         controller = new GameController(new Board(6, 7), player1, player2,
                 factory.createShipFactory(), factory.createCriterionFactory());

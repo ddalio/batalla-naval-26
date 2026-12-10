@@ -1,10 +1,11 @@
 package batallanaval.factory;
 
+import java.util.List;
+
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
-import java.util.List;
 
 /** Catalogo de versiones disponibles. Agregar una version solo toca este archivo. */
 public final class GameCatalog {
@@ -18,13 +19,32 @@ public final class GameCatalog {
     public static List<GameOption> options() {
         return List.of(
                 new GameOption("Version 1 - flota clasica", List.of(),
-                        choice -> new ClassicGameFactory()),
+                        choice -> forVersion(1)),
                 new GameOption("Version 2 - hundir el capital", List.of(),
-                        choice -> new CapitalGameFactory()),
+                        choice -> forVersion(2)),
                 new GameOption("Version 3 - flota o capital", List.of(),
-                        choice -> new FleetOrCapitalGameFactory()),
+                        choice -> forVersion(3)),
                 new GameOption("Version 4 - hundir un tipo", standardShipNames(),
-                        choice -> new TypeHuntGameFactory(shipTypeNamed(choice))));
+                        choice -> forVersion(4, choice)));
+    }
+
+    /** Devuelve la factory de la version indicada. La version 4 requiere un tipo objetivo. */
+    public static GameFactory forVersion(int version) {
+        return switch (version) {
+            case 1 -> new ClassicGameFactory();
+            case 2 -> new CapitalGameFactory();
+            case 3 -> new FleetOrCapitalGameFactory();
+            case 4 -> throw new IllegalArgumentException("La version 4 requiere elegir un tipo objetivo");
+            default -> throw new IllegalArgumentException("Version desconocida: " + version);
+        };
+    }
+
+    /** Devuelve la factory de la version indicada, con el tipo objetivo para la version 4. */
+    public static GameFactory forVersion(int version, String targetType) {
+        if (version != 4) {
+            return forVersion(version);
+        }
+        return new TypeHuntGameFactory(shipTypeNamed(targetType));
     }
 
     private static List<String> standardShipNames() {

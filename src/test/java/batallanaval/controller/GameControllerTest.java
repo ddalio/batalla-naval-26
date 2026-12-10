@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import batallanaval.factory.ClassicGameFactory;
+import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
 import batallanaval.factory.ShipCatalog;
 import batallanaval.model.Board;
@@ -30,7 +30,7 @@ class GameControllerTest {
     void setUp() {
         player1 = new Player(1, "Jugador 1");
         player2 = new Player(2, "Jugador 2");
-        GameFactory factory = new ClassicGameFactory();
+        GameFactory factory = GameCatalog.forVersion(1);
         view = new FakeGameView();
         controller = new GameController(new Board(6, 7), player1, player2,
                 factory.createShipFactory(), factory.createCriterionFactory());
