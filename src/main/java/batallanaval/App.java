@@ -20,14 +20,14 @@ public class App {
 
         boolean replay = true;
         while (replay) {
-            GameFactory factory;
+            int version;
             try {
-                factory = selector.chooseVersion(GameCatalog.options());
+                version = selector.chooseVersion();
             } catch (NoSuchElementException e) {
                 break;
             }
 
-            GameController controller = new GameController(new Board(6, 7), player1, player2, factory);
+            GameController controller = new GameController(new Board(6, 7), player1, player2, version);
             ConsoleView view = new ConsoleView(controller, scanner);
             controller.setView(view);
             view.run();
