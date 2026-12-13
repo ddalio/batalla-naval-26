@@ -23,16 +23,17 @@ public class Game {
     private boolean started;
 
     public Game(Board board, Player player1, Player player2, GameFactory factory) {
-        this(board, player1, player2, factory.createCriterion());
-    }
-
-    public Game(Board board, Player player1, Player player2, TerminationCriterion criterion) {
         this.board = board;
         this.player1 = player1;
         this.player2 = player2;
-        this.criterion = criterion;
+        // setear fleet de cada jugador en el tablero con el gamefactory
+        setFleet(player1, factory.createFleet());
+        setFleet(player2, factory.createFleet());
+        this.criterion = factory.createCriterion();
         this.current = player1;
     }
+
+    
 
     /**
      * Ubica un barco del jugador.
@@ -108,4 +109,12 @@ public class Game {
     public void addObserver(GameObserver observer) {
         observers.add(observer);
     }
+
+    private void setFleet(Player player, Fleet createFleet) {
+        for(Ship ship : createFleet.ships()) {
+            ship.setOwner(player);
+        }
+        player.setFleet(createFleet);
+    }
+
 }

@@ -1,10 +1,12 @@
-package batallanaval.model;
+package batallanaval.model.ships;
+
+import batallanaval.model.Ship;
+import batallanaval.model.ShipCatalog;
 
 /** Crucero de tres casilleros en linea. */
 public class Cruiser extends Ship {
 
-    public Cruiser(Player owner) {
-        super(owner);
+    public Cruiser() {
         super.length = 3;
     }
 

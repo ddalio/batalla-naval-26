@@ -1,9 +1,11 @@
 package batallanaval.controller;
 
-import batallanaval.factory.CriterionFactory;
+import java.util.List;
+
+import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
-import batallanaval.factory.ShipFactory;
 import batallanaval.model.Board;
+import batallanaval.model.Fleet;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidShotException;
 import batallanaval.model.Orientation;
@@ -12,26 +14,24 @@ import batallanaval.model.Position;
 import batallanaval.model.Ship;
 import batallanaval.view.GameView;
 
-import java.util.List;
-
-import batallanaval.model.ShipCatalog;
-
 /** Controlador: conecta la vista con el modelo y usa la Abstract Factory de la version. */
 public class GameController {
 
     private final Game game;
     private final List<Player> players;
     private GameView view;
+    private GameCatalog catalog = new GameCatalog();
+    private int version;
 
-    public GameController(Board board, Player player1, Player player2, GameFactory factory) {
-        this(board, player1, player2, factory.createShipFactory(), factory.createCriterionFactory());
+    public GameController(Board board, Player player1, Player player2, int version) {
+        this(board, player1, player2);
+        this.version = version;
     }
 
-    public GameController(Board board, Player player1, Player player2,
-            ShipFactory shipFactory, CriterionFactory criterionFactory) {
-        this.shipFactory = shipFactory;
+    public GameController(Board board, Player player1, Player player2) {
         this.players = List.of(player1, player2);
-        this.game = new Game(board, player1, player2, criterionFactory.createTerminationCriterion());
+        GameFactory factory = catalog.getFactory(version);
+        this.game = new Game(board, player1, player2, factory);
     }
 
     /** Registra la vista para que reciba las notificaciones del juego. */
@@ -40,9 +40,28 @@ public class GameController {
         game.addObserver(view);
     }
 
-    public void placeShip(Player player, ShipCatalog type, int row, int column, Orientation orientation) {
+    public void placeShip(Player player, Ship ship, int row, int column, Orientation orientation) {
         Position origin = new Position(row, column);
-        game.placeShip(player, type, origin, orientation);
+        game.placeShip(player, ship, origin, orientation);
+    }
+
+    public List<String> versions() {
+        return catalog.options();
+    }
+
+        // Cada jugador ubica todos los barcos que define su version
+    public void placeFleets() {
+        for (Player player : players) {
+            Fleet fleet = player.fleet();
+            List<Ship> ships = fleet.ships();
+            for (Ship ship : ships) {
+                int row = view.readCoordinate();
+                int column = view.readCoordinate();
+                Orientation orientation = view.readOrientation();
+                // llamar view para row, col y orientation exceptions??
+                placeShip(player, ship, row, column, orientation);
+            }
+        }
     }
 
     public void handleShot(int row, int column) {
@@ -56,7 +75,7 @@ public class GameController {
             return;
         }
         if (view != null) {
-            view.showBoard(game.board());
+            view.showBoard(formatBoard());
             if (!game.isOver()) {
                 view.showTurn(game.currentPlayer());
             }
@@ -65,7 +84,7 @@ public class GameController {
 
     public void start() {
         if (view != null) {
-            view.showBoard(game.board());
+            view.showBoard(formatBoard());
             view.showTurn(game.currentPlayer());
         }
     }
@@ -74,18 +93,8 @@ public class GameController {
         return players;
     }
 
-    public List<Class<? extends Ship>> fleet() {
-        return shipFactory.fleet();
-    }
-
-    /** Descripcion breve del barco para pedir su ubicacion por consola. */
-    public String describeShip(Class<? extends Ship> type) {
-        Ship sample = shipFactory.create(type, players.get(0), new Position(0, 0), Orientation.HORIZONTAL);
-        return sample.name() + " (largo " + sample.length() + ")";
-    }
-
-    public Board board() {
-        return game.board();
+    public String formatBoard(){
+        return game.board().format();
     }
 
     public Player currentPlayer() {

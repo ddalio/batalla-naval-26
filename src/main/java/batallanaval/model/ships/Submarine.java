@@ -1,10 +1,12 @@
-package batallanaval.model;
+package batallanaval.model.ships;
+
+import batallanaval.model.Ship;
+import batallanaval.model.ShipCatalog;
 
 /** Submarino de dos casilleros. */
 public class Submarine extends Ship {
 
-    public Submarine(Player owner) {
-        super(owner);
+    public Submarine() {
         super.length = 2;
     }
 

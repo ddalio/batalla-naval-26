@@ -1,5 +1,6 @@
 package batallanaval.factory;
 
+import batallanaval.model.Fleet;
 import batallanaval.model.Ship;
 import batallanaval.model.ShipCatalog;
 import batallanaval.rules.TerminationCriterion;
@@ -10,7 +11,13 @@ import batallanaval.rules.TerminationCriterion;
  */
 public interface GameFactory {
 
+    Fleet createFleet();
+
     Ship createShip(ShipCatalog type);
 
     TerminationCriterion createCriterion();
+
+    String version();
+
+    String description();
 }

@@ -1,10 +1,12 @@
-package batallanaval.model;
+package batallanaval.model.ships;
+
+import batallanaval.model.Ship;
+import batallanaval.model.ShipCatalog;
 
 /** Barco generico de un casillero, usado en la version 1. */
 public class Generic extends Ship {
 
-    public Generic(Player owner) {
-        super(owner);
+    public Generic() {
         super.length = 1;
     }
 

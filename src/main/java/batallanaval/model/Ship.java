@@ -12,13 +12,15 @@ import java.util.Set;
  */
 public abstract class Ship {
 
-    private final Player owner;
+    private Player owner;
     private List<Position> positions;
     private Orientation orientation;
     private Set<Position> hits = new HashSet<>();
     protected int length;
 
-    protected Ship(Player owner) {
+    protected Ship() { }
+
+    public void setOwner(Player owner) {
         this.owner = owner;
     }
 
