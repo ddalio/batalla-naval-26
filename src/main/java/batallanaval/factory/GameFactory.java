@@ -17,7 +17,7 @@ public interface GameFactory {
 
     TerminationCriterion createCriterion();
 
-    String version();
+    int version();
 
     String description();
 }

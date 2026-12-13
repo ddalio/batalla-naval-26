@@ -5,10 +5,6 @@ import java.util.List;
 import java.util.Optional;
 
 import batallanaval.factory.GameFactory;
-<<<<<<< HEAD
-import batallanaval.factory.ShipFactory;
-=======
->>>>>>> refactor-ships
 import batallanaval.rules.TerminationCriterion;
 
 /**
@@ -20,7 +16,6 @@ public class Game {
     private final Board board;
     private final Player player1;
     private final Player player2;
-    private final ShipFactory shipFactory;
     private final TerminationCriterion criterion;
     private final List<GameObserver> observers = new ArrayList<>();
     private Player current;
@@ -31,15 +26,10 @@ public class Game {
         this.board = board;
         this.player1 = player1;
         this.player2 = player2;
-<<<<<<< HEAD
-        this.shipFactory = factory.createShipFactory();
-        this.criterion = factory.createCriterionFactory().createTerminationCriterion();
-=======
         // setear fleet de cada jugador en el tablero con el gamefactory
         setFleet(player1, factory.createFleet());
         setFleet(player2, factory.createFleet());
         this.criterion = factory.createCriterion();
->>>>>>> refactor-ships
         this.current = player1;
     }
 
@@ -50,21 +40,12 @@ public class Game {
      * Pre: no hubo disparos todavia (IllegalStateException) y la ubicacion es valida
      * (InvalidPlacementException).
      */
-<<<<<<< HEAD
-    public void placeShip(Player player, Class<? extends Ship> type, Position origin, Orientation orientation) {
-=======
     public void placeShip(Player player, Ship ship, Position origin, Orientation orientation) {
->>>>>>> refactor-ships
         opponentOf(player); // valida que el jugador participe
         if (started) {
             throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
         }
-<<<<<<< HEAD
-        Ship ship = shipFactory.create(type, player, origin, orientation);
-        board.place(ship);
-=======
         board.place(ship, origin, orientation);
->>>>>>> refactor-ships
     }
 
     /**
@@ -127,31 +108,10 @@ public class Game {
         return List.of(player1, player2);
     }
 
-    /** Flota que cada jugador debe ubicar segun la version. */
-    public List<Class<? extends Ship>> fleet() {
-        return shipFactory.fleet();
-    }
-
-    /** Descripcion breve del barco para pedir su ubicacion por consola. */
-    public String describeShip(Class<? extends Ship> type) {
-        Ship sample = shipFactory.create(type, player1, new Position(0, 0), Orientation.HORIZONTAL);
-        return sample.name() + " (largo " + sample.length() + ")";
-    }
-
     public void addObserver(GameObserver observer) {
         observers.add(observer);
     }
 
-<<<<<<< HEAD
-    public void notifyObservers(Player shooter, Position target, ShotResult result) {
-        for(GameObserver o : observers) {
-            o.onShot(shooter, target, result);
-            if (winner != null) {
-                o.onGameOver(winner);
-            }
-        }
-    }
-=======
     private void setFleet(Player player, Fleet createFleet) {
         for(Ship ship : createFleet.ships()) {
             ship.setOwner(player);
@@ -159,5 +119,13 @@ public class Game {
         player.setFleet(createFleet);
     }
 
->>>>>>> refactor-ships
+    private void notifyObservers(Player shooter, Position target, ShotResult result) {
+        for (GameObserver observer : observers) {
+            observer.onShot(shooter, target, result);
+            if (isOver()) {
+                observer.onGameOver(winner);
+            }
+        }
+    }
+
 }

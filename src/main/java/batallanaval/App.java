@@ -28,12 +28,7 @@ public class App {
                 break;
             }
 
-<<<<<<< HEAD
-            Game game = new Game(new Board(6, 7), player1, player2, factory);
-            GameController controller = new GameController(game);
-=======
             GameController controller = new GameController(new Board(6, 7), player1, player2, version);
->>>>>>> refactor-ships
             ConsoleView view = new ConsoleView(controller, scanner);
             controller.setView(view);
             view.run();

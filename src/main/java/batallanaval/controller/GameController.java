@@ -2,11 +2,8 @@ package batallanaval.controller;
 
 import java.util.List;
 
-<<<<<<< HEAD
-=======
 import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
->>>>>>> refactor-ships
 import batallanaval.model.Board;
 import batallanaval.model.Fleet;
 import batallanaval.model.Game;
@@ -21,18 +18,11 @@ import batallanaval.view.GameView;
 public class GameController {
 
     private final Game game;
-<<<<<<< HEAD
-=======
     private final List<Player> players;
->>>>>>> refactor-ships
     private GameView view;
     private GameCatalog catalog = new GameCatalog();
     private int version;
 
-<<<<<<< HEAD
-    public GameController(Game game) {
-        this.game = game;
-=======
     public GameController(Board board, Player player1, Player player2, int version) {
         this(board, player1, player2);
         this.version = version;
@@ -42,7 +32,6 @@ public class GameController {
         this.players = List.of(player1, player2);
         GameFactory factory = catalog.getFactory(version);
         this.game = new Game(board, player1, player2, factory);
->>>>>>> refactor-ships
     }
 
     /** Registra la vista para que reciba las notificaciones del juego. */
@@ -51,11 +40,6 @@ public class GameController {
         game.addObserver(view);
     }
 
-<<<<<<< HEAD
-    public void placeShip(Player player, Class<? extends Ship> type,
-            int row, int column, Orientation orientation) {
-        game.placeShip(player, type, new Position(row, column), orientation);
-=======
     public void placeShip(Player player, Ship ship, int row, int column, Orientation orientation) {
         Position origin = new Position(row, column);
         game.placeShip(player, ship, origin, orientation);
@@ -78,7 +62,6 @@ public class GameController {
                 placeShip(player, ship, row, column, orientation);
             }
         }
->>>>>>> refactor-ships
     }
 
     public void handleShot(int row, int column) {
@@ -98,10 +81,10 @@ public class GameController {
             }
         }
     }
-/// cambiar
+    
     public void showBoard() {
         if (view != null) {
-            view.showBoard(game.board());
+            view.showBoard(formatBoard());
         }
     }
 
@@ -116,22 +99,8 @@ public class GameController {
         return game.players();
     }
 
-<<<<<<< HEAD
-    public List<Class<? extends Ship>> fleet() {
-        return game.fleet();
-    }
-
-    /** Descripcion breve del barco para pedir su ubicacion por consola. */
-    public String describeShip(Class<? extends Ship> type) {
-        return game.describeShip(type);
-    }
-
-    public Board board() {
-        return game.board();
-=======
     public String formatBoard(){
         return game.board().format();
->>>>>>> refactor-ships
     }
 
     public Player currentPlayer() {
