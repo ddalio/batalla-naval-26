@@ -1,23 +1,24 @@
 package batallanaval.factory;
 
 import java.util.List;
+<<<<<<< HEAD
 
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
+=======
+>>>>>>> refactor-ships
 
 /** Catalogo de versiones disponibles. Agregar una version solo toca este archivo. */
 public final class GameCatalog {
 
-    private static final ShipFactory SAMPLE_FACTORY = new StandardShipFactory();
-    private static final Player SAMPLE_OWNER = new Player(0, "muestra");
-
-    private GameCatalog() {
+    public GameCatalog() {
     }
 
-    public static List<GameOption> options() {
+    public static List<String> options() {
         return List.of(
+<<<<<<< HEAD
                 new GameOption("Version 1 - flota clasica", List.of(),
                         choice -> forVersion(1)),
                 new GameOption("Version 2 - hundir el capital", List.of(),
@@ -45,22 +46,29 @@ public final class GameCatalog {
             return forVersion(version);
         }
         return new TypeHuntGameFactory(shipTypeNamed(targetType));
+=======
+                "Version 1: 5 barcos genéricos. Termina cuando TODOS los barcos se hunden",
+                "Version 2: 2 barcos genéricos, 1 submarino y 1 capital. Termina cuando el Capital se hunde",
+                "Version 3: 1 barcos genérico, 1 submarino, 1 crucero y 1 capital. Termina cuando el Capital se hunde o hunde el resto menos el capital",
+                "Version 4: 2 barcos genérico, 2 submarino, 2 crucero. Termina cuando el TODOS los barcos de un tipo se hunden"
+        );
+>>>>>>> refactor-ships
     }
 
-    private static List<String> standardShipNames() {
-        return ShipCatalog.standardFleet().stream()
-                .map(GameCatalog::nameOf)
-                .toList();
+    public GameFactory getFactory(int version) {
+        switch (version) {
+            case 1:
+                return new GameFactoryV1();
+            case 2:
+                return new GameFactoryV2();
+            case 3:
+                return new GameFactoryV3();
+            case 4:
+                return new GameFactoryV4();
+            default:
+                throw new IllegalArgumentException("Versión desconocida: " + version);
+        }
     }
 
-    private static Class<? extends Ship> shipTypeNamed(String name) {
-        return ShipCatalog.standardFleet().stream()
-                .filter(type -> nameOf(type).equalsIgnoreCase(name))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Tipo de barco desconocido: " + name));
-    }
 
-    private static String nameOf(Class<? extends Ship> type) {
-        return SAMPLE_FACTORY.create(type, SAMPLE_OWNER, new Position(0, 0), Orientation.HORIZONTAL).name();
-    }
 }

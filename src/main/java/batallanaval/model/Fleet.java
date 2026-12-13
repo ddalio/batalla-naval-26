@@ -17,6 +17,7 @@ public class Fleet {
     }
 
     /** Flota formada solo por los barcos del tipo indicado. */
+<<<<<<< HEAD
     public Fleet ofType(Class<? extends Ship> type) {
         List<Ship> shipOfType = new ArrayList<>();
 
@@ -27,6 +28,18 @@ public class Fleet {
         }
 
         return new Fleet(shipOfType);
+=======
+    public Fleet ofType(ShipCatalog type) {
+        List<Ship> matchingShips = new ArrayList<>();
+        if (type != null) {
+            for (Ship ship : ships) {
+                if (ship.type() == type) {
+                    matchingShips.add(ship);
+                }
+            }
+        }
+        return new Fleet(matchingShips);
+>>>>>>> refactor-ships
     }
 
     public boolean isEmpty() {

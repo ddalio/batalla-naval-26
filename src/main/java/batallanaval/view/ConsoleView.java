@@ -9,11 +9,13 @@ import batallanaval.controller.GameController;
 import batallanaval.factory.GameFactory;
 import batallanaval.factory.GameOption;
 import batallanaval.model.Board;
+import batallanaval.model.Fleet;
 import batallanaval.model.InvalidPlacementException;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
+import batallanaval.model.ShipCatalog;
 import batallanaval.model.ShotResult;
 
 /** Vista por consola. Es solo una de las vistas posibles del juego. */
@@ -44,18 +46,16 @@ public class ConsoleView implements GameView {
     }
 
     @Override
-    public void showVersions(List<GameOption> options) {
+    public void showVersions() {
         System.out.println("Elige la version:");
-        for (int i = 0; i < options.size(); i++) {
-            System.out.println((i + 1) + ". " + options.get(i).label());
+        for(String version : controller.versions()) {
+            System.out.println(version);
         }
-        System.out.print("Opcion: ");
     }
 
-    @Override
-    public GameFactory chooseVersion(List<GameOption> options) {
+    public int chooseVersion() {
         while (true) {
-            showVersions(options);
+            showVersions();
             int index = readInt() - 1;
             if (index < 0 || index >= options.size()) {
                 System.out.println("Opcion invalida.");
@@ -66,22 +66,7 @@ public class ConsoleView implements GameView {
             return option.create(choice);
         }
     }
-
-    private String chooseExtra(GameOption option) {
-        while (true) {
-            System.out.println("Elige el tipo objetivo:");
-            for (int i = 0; i < option.choices().size(); i++) {
-                System.out.println((i + 1) + ". " + option.choices().get(i));
-            }
-            System.out.print("Opcion: ");
-            int index = readInt() - 1;
-            if (index >= 0 && index < option.choices().size()) {
-                return option.choices().get(index);
-            }
-            System.out.println("Opcion invalida.");
-        }
-    }
-
+    
     private int readInt() {
         while (true) {
             try {
@@ -96,15 +81,17 @@ public class ConsoleView implements GameView {
     // Cada jugador ubica todos los barcos que define su version
     private void placeFleets() {
         for (Player player : controller.players()) {
-            for (Class<? extends Ship> type : controller.fleet()) {
-                placeShip(player, type);
+            Fleet fleet = player.fleet();
+            List<Ship> ships = fleet.ships();
+            for (Ship ship : ships) {
+                placeShip(player, ship);
             }
         }
     }
 
-    private void placeShip(Player player, Class<? extends Ship> type) {
+    private void placeShip(Player player, Ship ship) {
         while (true) {
-            System.out.print(player.name() + ", ubica " + controller.describeShip(type)
+            System.out.print(player.name() + ", ubica " + ship.name()
                     + " en fila columna orientacion (H/V): ");
             try {
                 int row = scanner.nextInt();
@@ -112,8 +99,8 @@ public class ConsoleView implements GameView {
                 Orientation orientation = scanner.next().equalsIgnoreCase("V")
                         ? Orientation.VERTICAL
                         : Orientation.HORIZONTAL;
-                controller.placeShip(player, type, row, column, orientation);
-                showBoard(controller.board());
+                controller.placeShip(player, ship, row, column, orientation);
+                showBoard(controller.formatBoard());
                 return;
             } catch (InputMismatchException e) {
                 System.out.println("Entrada invalida. Usa numeros enteros para fila y columna.");
@@ -142,10 +129,15 @@ public class ConsoleView implements GameView {
     }
 
     @Override
+<<<<<<< HEAD
     public void showBoard(Board board) {
         //System.out.println(board.format());
         System.out.println(controller.showBoard());
 
+=======
+    public void showBoard(String board) {
+        System.out.println(board);
+>>>>>>> refactor-ships
     }
 
     @Override

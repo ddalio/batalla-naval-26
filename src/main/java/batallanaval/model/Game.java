@@ -5,7 +5,10 @@ import java.util.List;
 import java.util.Optional;
 
 import batallanaval.factory.GameFactory;
+<<<<<<< HEAD
 import batallanaval.factory.ShipFactory;
+=======
+>>>>>>> refactor-ships
 import batallanaval.rules.TerminationCriterion;
 
 /**
@@ -28,23 +31,40 @@ public class Game {
         this.board = board;
         this.player1 = player1;
         this.player2 = player2;
+<<<<<<< HEAD
         this.shipFactory = factory.createShipFactory();
         this.criterion = factory.createCriterionFactory().createTerminationCriterion();
+=======
+        // setear fleet de cada jugador en el tablero con el gamefactory
+        setFleet(player1, factory.createFleet());
+        setFleet(player2, factory.createFleet());
+        this.criterion = factory.createCriterion();
+>>>>>>> refactor-ships
         this.current = player1;
     }
+
+    
 
     /**
      * Crea y ubica un barco del jugador.
      * Pre: no hubo disparos todavia (IllegalStateException) y la ubicacion es valida
      * (InvalidPlacementException).
      */
+<<<<<<< HEAD
     public void placeShip(Player player, Class<? extends Ship> type, Position origin, Orientation orientation) {
+=======
+    public void placeShip(Player player, Ship ship, Position origin, Orientation orientation) {
+>>>>>>> refactor-ships
         opponentOf(player); // valida que el jugador participe
         if (started) {
             throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
         }
+<<<<<<< HEAD
         Ship ship = shipFactory.create(type, player, origin, orientation);
         board.place(ship);
+=======
+        board.place(ship, origin, orientation);
+>>>>>>> refactor-ships
     }
 
     /**
@@ -122,6 +142,7 @@ public class Game {
         observers.add(observer);
     }
 
+<<<<<<< HEAD
     public void notifyObservers(Player shooter, Position target, ShotResult result) {
         for(GameObserver o : observers) {
             o.onShot(shooter, target, result);
@@ -130,4 +151,13 @@ public class Game {
             }
         }
     }
+=======
+    private void setFleet(Player player, Fleet createFleet) {
+        for(Ship ship : createFleet.ships()) {
+            ship.setOwner(player);
+        }
+        player.setFleet(createFleet);
+    }
+
+>>>>>>> refactor-ships
 }

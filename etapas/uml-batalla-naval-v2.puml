@@ -1,0 +1,319 @@
+@startuml batalla-naval-clases
+title Batalla Naval - diseño v2 (diagrama de clases)
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+' =====================================================================
+' MODELO: reglas del juego, sin nada de consola
+' =====================================================================
+package model {
+
+  class Position <<record>> {
+    + row : int
+    + column : int
+  }
+
+  enum Orientation {
+    HORIZONTAL
+    VERTICAL
+  }
+
+  enum ShotResult {
+    WATER
+    HIT
+    SUNK
+  }
+
+  class Player <<record>> {
+    + id : int
+    + name : String
+  }
+
+  ' Strategy: encapsula la forma que ocupa un barco en el tablero
+  interface ShipType <<Strategy>> {
+    + name() : String
+    + symbol() : String
+    + footprint(origin : Position, orientation : Orientation) : List<Position>
+  }
+
+  class SingleCellShipType {
+    - name : String
+    - symbol : String
+  }
+
+  class LinearShipType {
+    - name : String
+    - symbol : String
+    - length : int
+  }
+
+  class Ship {
+    - hits : Set<Position>
+    + occupies(position : Position) : boolean
+    + hit(position : Position) : void
+    + isHitAt(position : Position) : boolean
+    + isSunk() : boolean
+  }
+
+  class Fleet {
+    + ofType(type : ShipType) : Fleet
+    + isSunk() : boolean
+    + isEmpty() : boolean
+  }
+
+  class Board {
+    - rows : int
+    - columns : int
+    + rows() : int
+    + columns() : int
+    + isInside(position : Position) : boolean
+    + place(owner : Player, type : ShipType, origin : Position, orientation : Orientation) : Ship
+    + shipAt(position : Position) : Optional<Ship>
+    + isHit(position : Position) : boolean
+    + shoot(position : Position) : ShotResult
+    + fleetOf(player : Player) : Fleet
+  }
+
+  class InvalidPlacementException <<exception>>
+  class InvalidShotException <<exception>>
+
+  interface GameObserver <<Observer>> {
+    + onShot(shooter : Player, target : Position, result : ShotResult) : void
+    + onGameOver(winner : Player) : void
+  }
+
+  class Game {
+    - current : Player
+    - winner : Player
+    + placeShip(player : Player, type : ShipType, origin : Position, orientation : Orientation) : void
+    + shoot(target : Position) : ShotResult
+    + currentPlayer() : Player
+    + opponentOf(player : Player) : Player
+    + isOver() : boolean
+    + winner() : Optional<Player>
+    + board() : Board
+    + addObserver(observer : GameObserver) : void
+  }
+
+  ShipType <|.. SingleCellShipType
+  ShipType <|.. LinearShipType
+
+  Ship --> "1" ShipType : type
+  Ship --> "1" Player : owner
+  Ship ..> Position : positions
+
+  Board "1" o-- "0..*" Ship
+  Board ..> Fleet : <<create>>
+  Board ..> InvalidPlacementException : <<throws>>
+  Board ..> InvalidShotException : <<throws>>
+  Game ..> InvalidShotException : <<throws>>
+  Fleet "1" o-- "0..*" Ship
+
+  Game --> "1" Board
+  Game --> "2" Player
+  Game --> "0..*" GameObserver
+}
+
+' =====================================================================
+' REGLAS DE TERMINACION: segundo Strategy del enunciado
+' =====================================================================
+package rules {
+
+  interface TerminationCriterion <<Strategy>> {
+    + isMet(enemyFleet : Fleet) : boolean
+  }
+
+  class FleetSunk
+  class TypeSunk {
+    - target : ShipType
+  }
+  class AnyOf <<Composite>> {
+    - criteria : List<TerminationCriterion>
+  }
+
+  TerminationCriterion <|.. FleetSunk
+  TerminationCriterion <|.. TypeSunk
+  TerminationCriterion <|.. AnyOf
+
+  TypeSunk --> "1" ShipType
+  AnyOf o-- "1..*" TerminationCriterion
+}
+
+Game --> "1" TerminationCriterion
+TerminationCriterion ..> Fleet
+
+' =====================================================================
+' ABSTRACT FACTORY: una factory por version del juego
+' =====================================================================
+package factory {
+
+  class ShipCatalog <<constants>> {
+    + {static} GENERIC : ShipType
+    + {static} SUBMARINE : ShipType
+    + {static} CRUISER : ShipType
+    + {static} CAPITAL : ShipType
+  }
+
+  interface GameFactory <<Abstract Factory>> {
+    + createShipTypes() : List<ShipType>
+    + createTerminationCriterion() : TerminationCriterion
+  }
+
+  class ClassicGameFactory
+  class CapitalGameFactory
+  class FleetOrCapitalGameFactory
+  class TypeHuntGameFactory {
+    - targetType : ShipType
+  }
+
+  GameFactory <|.. ClassicGameFactory
+  GameFactory <|.. CapitalGameFactory
+  GameFactory <|.. FleetOrCapitalGameFactory
+  GameFactory <|.. TypeHuntGameFactory
+
+  GameFactory ..> ShipType : <<create>>
+  GameFactory ..> TerminationCriterion : <<create>>
+  ShipCatalog ..> ShipType
+}
+
+' =====================================================================
+' MVC: controlador y vistas (la consola es solo una vista posible)
+' =====================================================================
+package controller {
+  class GameController {
+    + placeShip(player : Player, type : ShipType, row : int, column : int, orientation : Orientation) : void
+    + handleShot(row : int, column : int) : void
+    + start() : void
+  }
+}
+
+package view {
+
+  interface GameView <<View>> {
+    + showBoard(board : Board) : void
+    + showTurn(player : Player) : void
+    + showError(message : String) : void
+  }
+
+  class ConsoleView {
+    + run() : void
+  }
+
+  class BoardFormatter {
+    + format(board : Board) : String
+  }
+
+  GameView --|> GameObserver
+  GameView <|.. ConsoleView
+  ConsoleView ..> BoardFormatter
+  BoardFormatter ..> Board
+}
+
+GameController --> "1" Game
+GameController --> "1" GameView
+GameController --> "1..*" ShipType : fleet a ubicar
+ConsoleView --> "1" GameController
+
+class App <<main>>
+App ..> GameFactory : elige la version
+App ..> GameController : <<create>>
+App ..> ConsoleView : <<create>>
+
+' =====================================================================
+' SOPORTE DE TESTS (src/test): traduce el texto del enunciado a Board
+' =====================================================================
+package "test support" {
+  class BoardParser {
+    + parse(text : String, symbols : Map<String, ShipType>) : Board
+  }
+  class GameSteps <<Cucumber>>
+  GameSteps ..> BoardParser
+  GameSteps ..> BoardFormatter : compara estados
+  GameSteps ..> Game
+  BoardParser ..> Board
+}
+
+note right of ShipType
+  Los tipos (Submarine, Cruiser, Capital) son
+  instancias de LinearShipType, no subclases:
+  solo cambian datos (nombre, simbolo, largo).
+end note
+
+note right of TypeSunk
+  Se cumple si el enemigo tiene al menos un
+  barco de ese tipo y todos estan hundidos.
+  Version 2 = TypeSunk(CAPITAL)
+  Version 4 = TypeSunk(tipo elegido)
+end note
+
+note right of AnyOf
+  Version 3 =
+  AnyOf(FleetSunk, TypeSunk(CAPITAL))
+end note
+
+note bottom of Game
+  Unico dueño del turno y del ganador.
+  Rechaza disparos a barcos propios.
+  Si el disparo da HIT o SUNK, el mismo
+  jugador sigue; si da WATER, pasa el turno.
+  Tras cada impacto consulta el criterio
+  sobre la flota del oponente.
+end note
+
+note bottom of Board
+  No guarda disparos al agua: un tiro fallido
+  no deja marca y la celda sigue mostrandose "--".
+  Rechaza disparar a una celda ya impactada.
+end note
+
+@enduml
+
+@startuml batalla-naval-disparo
+title Secuencia de un disparo
+
+actor Jugador
+participant ConsoleView
+participant GameController
+participant Game
+participant Board
+participant Ship
+participant "criterion\n: TerminationCriterion" as Criterion
+
+Jugador -> ConsoleView : "4 3"
+ConsoleView -> GameController : handleShot(4, 3)
+GameController -> Game : shoot(Position(4, 3))
+
+Game -> Board : shipAt(position)
+Board --> Game : Optional<Ship>
+opt el barco es del jugador actual
+  Game --> GameController : InvalidShotException
+end
+
+Game -> Board : shoot(position)
+opt hay un barco en esa posicion
+  Board -> Ship : hit(position)
+end
+Board --> Game : ShotResult
+
+alt result == WATER
+  Game -> Game : pasa el turno al oponente
+else result == HIT o SUNK
+  Game -> Board : fleetOf(opponent)
+  Board --> Game : Fleet
+  Game -> Criterion : isMet(enemyFleet)
+  Criterion --> Game : boolean
+  opt se cumple el criterio
+    Game -> Game : winner = current
+  end
+  note right of Game : si no hay ganador, el mismo jugador sigue
+end
+
+Game -> ConsoleView : onShot(shooter, target, result)
+opt hay ganador
+  Game -> ConsoleView : onGameOver(winner)
+end
+ConsoleView -> ConsoleView : showBoard(board)
+
+@enduml
