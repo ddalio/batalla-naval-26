@@ -1,12 +1,14 @@
 package batallanaval.controller;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
 import batallanaval.model.Board;
 import batallanaval.model.Fleet;
 import batallanaval.model.Game;
+import batallanaval.model.InvalidPlacementException;
 import batallanaval.model.InvalidShotException;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
@@ -14,21 +16,18 @@ import batallanaval.model.Position;
 import batallanaval.model.Ship;
 import batallanaval.view.GameView;
 
-/** Controlador: conecta la vista con el modelo ya configurado por su factory. */
+/**
+ * Controlador: orquesta la partida (ubicacion de flotas y turnos) y traduce
+ * la entrada de la vista en acciones sobre el modelo.
+ */
 public class GameController {
 
     private final Game game;
     private final List<Player> players;
+    private final GameCatalog catalog = new GameCatalog();
     private GameView view;
-    private GameCatalog catalog = new GameCatalog();
-    private int version;
 
     public GameController(Board board, Player player1, Player player2, int version) {
-        this(board, player1, player2);
-        this.version = version;
-    }
-
-    public GameController(Board board, Player player1, Player player2) {
         this.players = List.of(player1, player2);
         GameFactory factory = catalog.getFactory(version);
         this.game = new Game(board, player1, player2, factory);
@@ -40,28 +39,59 @@ public class GameController {
         game.addObserver(view);
     }
 
+    /** Ciclo completo de la partida: ubicacion de barcos, turnos y ganador. */
+    public void play() {
+        try {
+            placeFleets();
+            start();
+            playTurns();
+        } catch (NoSuchElementException e) {
+            if (view != null) {
+                view.showError("Fin de la entrada. Partida interrumpida.");
+            }
+        }
+    }
+
+    // Cada jugador ubica todos los barcos que define su version
+    private void placeFleets() {
+        for (Player player : players) {
+            Fleet fleet = player.fleet();
+            for (Ship ship : fleet.ships()) {
+                placeShipWithView(player, ship);
+            }
+        }
+    }
+
+    private void placeShipWithView(Player player, Ship ship) {
+        while (true) {
+            view.showPlacementPrompt(player, ship);
+            int row = view.readCoordinate();
+            int column = view.readCoordinate();
+            Orientation orientation = view.readOrientation();
+            try {
+                placeShip(player, ship, row, column, orientation);
+                view.showBoard(formatBoard());
+                return;
+            } catch (InvalidPlacementException e) {
+                view.showError(e.getMessage());
+            }
+        }
+    }
+
+    // Se dispara de a un jugador por vez hasta que alguien gana
+    private void playTurns() {
+        while (!game.isOver()) {
+            Player player = game.currentPlayer();
+            view.showShotPrompt(player);
+            int row = view.readCoordinate();
+            int column = view.readCoordinate();
+            handleShot(row, column);
+        }
+    }
+
     public void placeShip(Player player, Ship ship, int row, int column, Orientation orientation) {
         Position origin = new Position(row, column);
         game.placeShip(player, ship, origin, orientation);
-    }
-
-    public List<String> versions() {
-        return catalog.options();
-    }
-
-        // Cada jugador ubica todos los barcos que define su version
-    public void placeFleets() {
-        for (Player player : players) {
-            Fleet fleet = player.fleet();
-            List<Ship> ships = fleet.ships();
-            for (Ship ship : ships) {
-                int row = view.readCoordinate();
-                int column = view.readCoordinate();
-                Orientation orientation = view.readOrientation();
-                // llamar view para row, col y orientation exceptions??
-                placeShip(player, ship, row, column, orientation);
-            }
-        }
     }
 
     public void handleShot(int row, int column) {
@@ -81,12 +111,6 @@ public class GameController {
             }
         }
     }
-    
-    public void showBoard() {
-        if (view != null) {
-            view.showBoard(formatBoard());
-        }
-    }
 
     public void start() {
         if (view != null) {
@@ -95,11 +119,15 @@ public class GameController {
         }
     }
 
+    public List<String> versions() {
+        return GameCatalog.options();
+    }
+
     public List<Player> players() {
         return game.players();
     }
 
-    public String formatBoard(){
+    public String formatBoard() {
         return game.board().format();
     }
 

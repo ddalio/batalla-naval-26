@@ -3,8 +3,12 @@ package batallanaval.view;
 import batallanaval.model.GameObserver;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
+import batallanaval.model.Ship;
 
-/** Vista del juego. Es un observador, asi se entera de los disparos y del ganador. */
+/**
+ * Vista del juego: solo entrada y salida. Es un observador, asi se entera
+ * de los disparos y del ganador sin que el modelo la conozca.
+ */
 public interface GameView extends GameObserver {
 
     void showBoard(String board);
@@ -13,9 +17,11 @@ public interface GameView extends GameObserver {
 
     void showError(String message);
 
-    void showVersions();
+    void showPlacementPrompt(Player player, Ship ship);
 
-    public Orientation readOrientation();
+    void showShotPrompt(Player player);
 
-    public int readCoordinate();
+    int readCoordinate();
+
+    Orientation readOrientation();
 }
