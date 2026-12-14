@@ -189,7 +189,7 @@ Característica: Juego Batalla Naval
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
-      -- S2 -- -- -- S1
+      -- R2 -- -- -- R1
       """
     Cuando el Jugador 1 dispara en la fila 1, columna 1
     Entonces el resultado del disparo es hundido
@@ -201,7 +201,7 @@ Característica: Juego Batalla Naval
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
-      -- S2 -- -- -- S1
+      -- R2 -- -- -- R1
       """
     Cuando el Jugador 1 dispara en las posiciones
       | fila | columna |
@@ -215,7 +215,7 @@ Característica: Juego Batalla Naval
       """
           0  1  2  3  4  5
        0 XX XX XX XX XX --
-       1 -- S2 -- -- -- S1
+       1 -- R2 -- -- -- R1
       """
 
   # ---------------------------------------------------------------
@@ -226,8 +226,8 @@ Característica: Juego Batalla Naval
     Dado que se juega la versión 3
     Y el tablero del juego comienza en el estado
       """
-      S2 -- --
-      -- -- S1
+      R2 -- --
+      -- -- R1
       """
     Cuando el Jugador 1 dispara en la fila 0, columna 0
     Entonces el juego termina y el Jugador 1 es el ganador
@@ -237,7 +237,7 @@ Característica: Juego Batalla Naval
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
-      -- S2 -- -- -- S1
+      -- R2 -- -- -- R1
       """
     Cuando el Jugador 1 dispara en las posiciones
       | fila | columna |
@@ -253,7 +253,7 @@ Característica: Juego Batalla Naval
     Y el tablero del juego comienza en el estado
       """
       K2 K2 K2 K2 K2 --
-      -- S2 -- -- -- S1
+      -- R2 -- -- -- R1
       """
     Cuando el Jugador 1 dispara en la fila 1, columna 1
     Entonces el resultado del disparo es hundido
@@ -263,12 +263,12 @@ Característica: Juego Batalla Naval
   # Versión 4: termina al hundir todos los barcos de un tipo
   # ---------------------------------------------------------------
 
-  Escenario: Hundir todos los barcos del tipo elegido termina el juego
-    Dado que se juega la versión 4 buscando el tipo "Crucero"
+  Escenario: Hundir todos los barcos de un tipo termina el juego
+    Dado que se juega la versión 4
     Y el tablero del juego comienza en el estado
       """
       C2 C2 C2 -- -- --
-      -- S2 -- -- -- S1
+      -- R2 -- -- -- R1
       """
     Cuando el Jugador 1 dispara en las posiciones
       | fila | columna |
@@ -280,16 +280,19 @@ Característica: Juego Batalla Naval
       """
           0  1  2  3  4  5
        0 XX XX XX -- -- --
-       1 -- S2 -- -- -- S1
+       1 -- R2 -- -- -- R1
       """
 
-  Escenario: Hundir un tipo distinto al elegido no termina el juego
-    Dado que se juega la versión 4 buscando el tipo "Crucero"
+  Escenario: Hundir un barco de un tipo que aún tiene otros a flote no termina el juego
+    Dado que se juega la versión 4
     Y el tablero del juego comienza en el estado
       """
       C2 C2 C2 -- -- --
-      -- S2 -- -- -- S1
+      S2 S2 S2 S2 -- R1
       """
-    Cuando el Jugador 1 dispara en la fila 1, columna 1
+    Cuando el Jugador 1 dispara en las posiciones
+      | fila | columna |
+      | 1    | 0       |
+      | 1    | 1       |
     Entonces el resultado del disparo es hundido
     Y el juego no termina

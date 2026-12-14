@@ -1,12 +1,10 @@
 package batallanaval.view;
 
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import batallanaval.factory.ClassicGameFactory;
 import batallanaval.factory.GameCatalog;
-import batallanaval.factory.GameFactory;
-import batallanaval.factory.TypeHuntGameFactory;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.StringReader;
@@ -15,51 +13,41 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Tests del menu generico de versiones. */
+/** Tests del menu de consola. */
 class ConsoleMenuTest {
 
-    private final PrintStream originalOut = System.out;
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
+    private PrintStream originalOut;
 
     @BeforeEach
-    void setUp() {
+    void redirectOutput() {
+        originalOut = System.out;
         System.setOut(new PrintStream(output));
     }
 
     @AfterEach
-    void tearDown() {
+    void restoreOutput() {
         System.setOut(originalOut);
     }
 
     @Test
-    void choosesSimpleVersion() {
-        GameFactory factory = menu("1\n").choose(GameCatalog.options());
-
-        assertInstanceOf(ClassicGameFactory.class, factory);
+    void choosesVersionFromInput() {
+        assertEquals(1, menu("1\n").chooseVersion(new GameCatalog().options()));
     }
 
     @Test
-    void retriesInvalidAndNonNumericInput() {
-        GameFactory factory = menu("x\n99\n1\n").choose(GameCatalog.options());
+    void retriesAfterInvalidInput() {
+        int version = menu("x\n99\n2\n").chooseVersion(new GameCatalog().options());
 
-        assertInstanceOf(ClassicGameFactory.class, factory);
+        assertEquals(2, version);
         assertTrue(output.toString().contains("Entrada invalida"));
         assertTrue(output.toString().contains("Opcion invalida"));
     }
 
     @Test
-    void choosesTargetTypeForVersionFour() {
-        GameFactory factory = menu("4\n3\n").choose(GameCatalog.options());
-
-        assertInstanceOf(TypeHuntGameFactory.class, factory);
-    }
-
-    @Test
-    void retriesInvalidTargetType() {
-        GameFactory factory = menu("4\n99\n2\n").choose(GameCatalog.options());
-
-        assertInstanceOf(TypeHuntGameFactory.class, factory);
-        assertTrue(output.toString().contains("Opcion invalida"));
+    void confirmAcceptsYesAndRejectsNo() {
+        assertTrue(menu("s\n").confirm("Jugar otra vez?"));
+        assertFalse(menu("n\n").confirm("Jugar otra vez?"));
     }
 
     private ConsoleMenu menu(String input) {

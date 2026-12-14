@@ -13,8 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
-import batallanaval.factory.ShipCatalog;
-import batallanaval.factory.ShipFactory;
 import batallanaval.model.Board;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidPlacementException;
@@ -23,6 +21,7 @@ import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
+import batallanaval.model.ShipCatalog;
 import batallanaval.model.ShotResult;
 import batallanaval.support.BoardParser;
 import io.cucumber.datatable.DataTable;
@@ -38,34 +37,25 @@ public class GameSteps {
             "impacto", ShotResult.HIT,
             "hundido", ShotResult.SUNK);
 
+    private final GameCatalog catalog = new GameCatalog();
     private final Player player1 = new Player(1, "Jugador 1");
     private final Player player2 = new Player(2, "Jugador 2");
 
     // Por defecto rige la version 1; un paso "Dado que se juega la version..." la cambia
-    private GameFactory factory = GameCatalog.forVersion(1);
+    private GameFactory factory = catalog.getFactory(1);
     private Game game;
     private ShotResult lastResult;
     private InvalidShotException lastError;
     private RuntimeException lastPlacementError;
-    private IllegalArgumentException factoryError;
 
     @Dado("que se juega la versión {int}")
     public void versionIs(int version) {
-        factory = GameCatalog.forVersion(version);
-    }
-
-    @Dado("que se juega la versión 4 buscando el tipo {string}")
-    public void versionFourHuntingType(String typeName) {
-        try {
-            factory = GameCatalog.forVersion(4, typeName);
-        } catch (IllegalArgumentException e) {
-            factoryError = e;
-        }
+        factory = catalog.getFactory(version);
     }
 
     @Dado("un tablero de {int} filas y {int} columnas para la versión {int}")
     public void aBoardForVersion(int rows, int columns, int version) {
-        factory = GameCatalog.forVersion(version);
+        factory = catalog.getFactory(version);
         game = new Game(new Board(rows, columns), player1, player2, factory);
         lastResult = null;
         lastError = null;
@@ -74,24 +64,17 @@ public class GameSteps {
 
     @Dado("el tablero del juego comienza en el estado")
     public void theBoardStartsAs(String board) {
-        BoardParser parser = new BoardParser(
-                List.of(player1, player2), ShipCatalog.all(), factory.createShipFactory());
-        game = new Game(parser.parse(board), player1, player2, factory);
+        Board parsed = new BoardParser(List.of(player1, player2)).parse(board);
+        game = new Game(parsed, player1, player2, factory);
         lastPlacementError = null;
     }
 
     @Entonces("la flota a ubicar es {string}")
     public void fleetToPlaceIs(String expectedNames) {
-        ShipFactory shipFactory = factory.createShipFactory();
-        String names = shipFactory.fleet().stream()
-                .map(type -> shipName(shipFactory, type))
-                .collect(Collectors.joining(", "));
+        String names = factory.createFleet().ships().stream()
+                .map(Ship::name)
+                .collect(Collectors.joining(", ")); // TODO: clean code choque de trenes
         assertEquals(expectedNames, names);
-    }
-
-    @Entonces("la versión es rechazada")
-    public void versionIsRejected() {
-        assertNotNull(factoryError, "Se esperaba que la factory rechazara el tipo");
     }
 
     @Cuando("el Jugador {int} dispara en la fila {int}, columna {int}")
@@ -102,7 +85,7 @@ public class GameSteps {
     @Cuando("el Jugador {int} dispara en las posiciones")
     public void playerFiresAtPositions(int playerId, DataTable positions) {
         for (Map<String, Integer> row : positions.asMaps(String.class, Integer.class)) {
-            fire(playerId, new Position(row.get("fila"), row.get("columna")));
+            fire(playerId, new Position(row.get("fila"), row.get("columna"))); //TODO: chequear
         }
     }
 
@@ -179,13 +162,16 @@ public class GameSteps {
         assertEquals(expectedBoard.stripTrailing(), game.board().format());
     }
 
+ // TODO: tmb chequear porque no se por que esto esta aca
     private void placeShip(int playerId, String typeName,
             String orientationName, int row, int column) {
-        game.placeShip(playerById(playerId), typeNamed(typeName),
-                new Position(row, column), orientationNamed(orientationName));
+        Player player = playerById(playerId); 
+        Ship ship = factory.createShip(typeNamed(typeName)); 
+        ship.setOwner(player);
+        game.placeShip(player, ship, new Position(row, column), orientationNamed(orientationName));
     }
 
-    private Player playerById(int playerId) {
+    private Player playerById(int playerId) { 
         if (playerId == player1.id()) {
             return player1;
         }
@@ -195,13 +181,17 @@ public class GameSteps {
         return new Player(playerId, "Jugador " + playerId);
     }
 
-    private Class<? extends Ship> typeNamed(String name) {
-        ShipFactory shipFactory = factory.createShipFactory();
-        return ShipCatalog.all().stream()
-                .filter(type -> shipFactory.create(type, player1, new Position(0, 0), Orientation.HORIZONTAL)
-                        .name().equalsIgnoreCase(name))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Tipo de barco desconocido: " + name));
+    private ShipCatalog typeNamed(String name) { // TODO: lo deberia hacer la factory a esto/NO lo tendria q hacer el steps en tests
+        for (ShipCatalog type : ShipCatalog.values()) { 
+            try {
+                if (factory.createShip(type).name().equalsIgnoreCase(name)) {
+                    return type;
+                }
+            } catch (IllegalArgumentException ignored) {
+                // La version no ofrece este tipo de barco.
+            }
+        }
+        throw new IllegalArgumentException("Tipo de barco desconocido: " + name);
     }
 
     private Orientation orientationNamed(String name) {
@@ -218,9 +208,5 @@ public class GameSteps {
             lastResult = null;
             lastError = e;
         }
-    }
-
-    private String shipName(ShipFactory shipFactory, Class<? extends Ship> type) {
-        return shipFactory.create(type, player1, new Position(0, 0), Orientation.HORIZONTAL).name();
     }
 }
