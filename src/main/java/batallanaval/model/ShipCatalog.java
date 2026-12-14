@@ -4,5 +4,6 @@ public enum ShipCatalog {
    GENERIC,
    SUBMARINE,
    CRUISER,
-    CAPITAL;
+    CAPITAL, 
+    NULL;
 }
