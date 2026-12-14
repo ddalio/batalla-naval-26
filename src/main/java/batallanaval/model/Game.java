@@ -104,6 +104,10 @@ public class Game {
         return board;
     }
 
+    public String boardFormat(){
+        return board.format();
+    }
+
     public List<Player> players() {
         return List.of(player1, player2);
     }

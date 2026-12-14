@@ -53,7 +53,7 @@ public class GameController {
     }
 
     // Cada jugador ubica todos los barcos que define su version
-    private void placeFleets() {
+    public void placeFleets() {
         for (Player player : players) {
             Fleet fleet = player.fleet();
             for (Ship ship : fleet.ships()) {
@@ -128,7 +128,7 @@ public class GameController {
     }
 
     public String formatBoard() {
-        return game.board().format();
+        return game.boardFormat();
     }
 
     public Player currentPlayer() {

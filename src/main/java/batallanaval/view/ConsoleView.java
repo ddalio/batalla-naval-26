@@ -49,7 +49,14 @@ public class ConsoleView implements GameView {
 
     @Override
     public int readCoordinate() {
-        return readInt();
+        while (true) {
+            int coordinate = readInt();
+            if (coordinate < 0) {
+                showError("La coordenada no puede ser negativa.");
+                continue;
+            }
+            return coordinate;
+        }
     }
 
     @Override
