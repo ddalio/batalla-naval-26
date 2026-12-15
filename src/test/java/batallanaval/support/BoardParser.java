@@ -1,5 +1,10 @@
 package batallanaval.support;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import batallanaval.model.Board;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
@@ -9,11 +14,8 @@ import batallanaval.model.ShipCatalog;
 import batallanaval.model.ships.Capital;
 import batallanaval.model.ships.Cruiser;
 import batallanaval.model.ships.Generic;
+import batallanaval.model.ships.Null;
 import batallanaval.model.ships.Submarine;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /** Convierte un tablero escrito como texto en un {@link Board} con barcos ubicados. */
 public class BoardParser {
@@ -119,6 +121,7 @@ public class BoardParser {
             case SUBMARINE -> new Submarine();
             case CRUISER -> new Cruiser();
             case CAPITAL -> new Capital();
+            case NULL -> new Null();
         };
     }
 }
