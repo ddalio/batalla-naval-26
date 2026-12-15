@@ -1,0 +1,338 @@
+@startuml batalla-naval-clases
+title Batalla Naval - diseño v5 (diagrama de clases)
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+' =====================================================================
+' MODELO: reglas del juego, sin nada de consola
+' =====================================================================
+package model {
+
+  class Position <<record>> {
+    + row : int
+    + column : int
+  }
+
+  enum Orientation {
+    HORIZONTAL
+    VERTICAL
+  }
+
+  enum ShotResult {
+    WATER
+    HIT
+    SUNK
+  }
+
+  enum ShipCatalog {
+    GENERIC
+    SUBMARINE
+    CRUISER
+    CAPITAL
+    NULL
+    + displayName() : String
+    + {static} fromDisplayName(name : String) : ShipCatalog
+  }
+
+  class Player {
+    - id : int
+    - name : String
+    + Player(id : int, name : String)
+    + id() : int
+    + name() : String
+    + setFleet(fleet : Fleet) : void
+    + fleet() : Fleet
+  }
+
+  ' Ship concentra estado y forma. Cada subclase fija su tipo, simbolo y longitud.
+  abstract class Ship <<abstract>> {
+    - owner : Player
+    - positions : List<Position>
+    - orientation : Orientation
+    - hits : Set<Position>
+    # length : int
+    # Ship()
+    + setOwner(owner : Player) : void
+    + owner() : Player
+    + positions() : List<Position>
+    + orientation() : Orientation
+    + setOrientation(orientation : Orientation) : void
+    + setPositions(origin : Position) : void
+    + occupies(position : Position) : boolean
+    + hit(position : Position) : void
+    + isHitAt(position : Position) : boolean
+    + isSunk() : boolean
+    + name() : String
+    + {abstract} type() : ShipCatalog
+    + {abstract} symbol() : String
+    + {abstract} length() : int
+  }
+
+  class Generic {
+    + type() : ShipCatalog
+    + symbol() : String
+    + length() : int
+  }
+
+  class Submarine {
+    + type() : ShipCatalog
+    + symbol() : String
+    + length() : int
+  }
+
+  class Cruiser {
+    + type() : ShipCatalog
+    + symbol() : String
+    + length() : int
+  }
+
+  class Capital {
+    + type() : ShipCatalog
+    + symbol() : String
+    + length() : int
+  }
+
+  class Null {
+    + type() : ShipCatalog
+    + symbol() : String
+    + length() : int
+  }
+
+  class Fleet {
+    + Fleet(ships : List<Ship>)
+    + ships() : List<Ship>
+    + shipNames() : String
+    + shipNamed(name : String) : Ship
+    + ofType(type : ShipCatalog) : Fleet
+    + isEmpty() : boolean
+    + isSunk() : boolean
+  }
+
+  class Board {
+    - rows : int
+    - columns : int
+    - ships : List<Ship>
+    - grid : Ship[][]
+    + Board(rows : int, columns : int)
+    + rows() : int
+    + columns() : int
+    + isInside(position : Position) : boolean
+    + place(ship : Ship, origin : Position, orientation : Orientation) : void
+    + shipAt(position : Position) : Optional<Ship>
+    + isHit(position : Position) : boolean
+    + shoot(position : Position) : ShotResult
+    + fleetOf(player : Player) : Fleet
+    + format() : String
+  }
+
+  class InvalidPlacementException <<exception>>
+  class InvalidShotException <<exception>>
+
+  interface GameObserver <<Observer>> {
+    + onShot(shooter : Player, target : Position, result : ShotResult) : void
+    + onGameOver(winner : Player) : void
+  }
+
+  class Game {
+    - current : Player
+    - winner : Player
+    - started : boolean
+    + Game(board : Board, player1 : Player, player2 : Player, factory : GameFactory)
+    + placeShip(player : Player, ship : Ship, origin : Position, orientation : Orientation) : void
+    + shoot(target : Position) : ShotResult
+    + currentPlayer() : Player
+    + opponentOf(player : Player) : Player
+    + isOver() : boolean
+    + winner() : Player
+    + board() : Board
+    + boardFormat() : String
+    + players() : List<Player>
+    + addObserver(observer : GameObserver) : void
+  }
+
+  Ship <|-- Generic
+  Ship <|-- Submarine
+  Ship <|-- Cruiser
+  Ship <|-- Capital
+  Ship <|-- Null
+
+  Ship --> "1" Player : owner
+  Ship --> "0..1" Orientation : orientation
+  Ship ..> Position : positions
+  Ship ..> ShipCatalog : type()
+
+  Player --> "0..1" Fleet
+  Board "1" o-- "0..*" Ship
+  Board ..> Fleet : <<create>>
+  Board ..> InvalidPlacementException : <<throws>>
+  Board ..> InvalidShotException : <<throws>>
+  Game ..> InvalidShotException : <<throws>>
+  Fleet "1" o-- "0..*" Ship
+
+  Game --> "1" Board
+  Game --> "2" Player
+  Game --> "0..*" GameObserver
+}
+
+' =====================================================================
+' REGLAS DE TERMINACION: Strategy
+' =====================================================================
+package rules {
+
+  interface TerminationCriterion <<Strategy>> {
+    + isMet(enemyFleet : Fleet) : boolean
+  }
+
+  class FleetSunk
+  class TypeSunk {
+    - target : ShipCatalog
+  }
+  class AnyOf <<Composite>> {
+    - criteria : List<TerminationCriterion>
+  }
+  class NullCriterion
+
+  TerminationCriterion <|.. FleetSunk
+  TerminationCriterion <|.. TypeSunk
+  TerminationCriterion <|.. AnyOf
+  TerminationCriterion <|.. NullCriterion
+
+  TypeSunk --> "1" ShipCatalog : target
+  AnyOf o-- "1..*" TerminationCriterion
+}
+
+Game --> "1" TerminationCriterion
+TerminationCriterion ..> Fleet
+
+' =====================================================================
+' FACTORIES: una Abstract Factory por version del juego
+' =====================================================================
+package factory {
+
+  interface GameFactory <<Abstract Factory>> {
+    + createFleet() : Fleet
+    + createShip(type : ShipCatalog) : Ship
+    + createCriterion() : TerminationCriterion
+    + version() : int
+    + description() : String
+  }
+
+  class GameFactoryNull
+  class GameFactoryV1
+  class GameFactoryV2
+  class GameFactoryV3
+  class GameFactoryV4
+
+  class GameCatalog {
+    + {static} options() : List<String>
+    + getFactory(version : int) : GameFactory
+  }
+
+  GameFactory <|.. GameFactoryNull
+  GameFactory <|.. GameFactoryV1
+  GameFactory <|.. GameFactoryV2
+  GameFactory <|.. GameFactoryV3
+  GameFactory <|.. GameFactoryV4
+
+  GameCatalog o-- "0..*" GameFactory
+  GameFactory ..> Fleet : <<create>>
+  GameFactory ..> Ship : <<create>>
+  GameFactory ..> TerminationCriterion : <<create>>
+  GameFactory ..> ShipCatalog
+}
+
+' =====================================================================
+' MVC: controlador y vistas (la consola es solo una vista posible)
+' =====================================================================
+package controller {
+  class GameController {
+    - catalog : GameCatalog
+    + GameController(version : int)
+    + GameController(board : Board, version : int)
+    + setView(view : GameView) : void
+    + getPlayer(id : int) : Player
+    + play() : void
+    + placeFleets() : void
+    + placeShip(player : Player, ship : Ship, row : int, column : int, orientation : Orientation) : void
+    + handleShot(row : int, column : int) : void
+    + start() : void
+    + versions() : List<String>
+    + players() : List<Player>
+    + formatBoard() : String
+    + currentPlayer() : Player
+    + isOver() : boolean
+    + lastWinner() : Player
+  }
+}
+
+package view {
+
+  interface GameView <<View>> {
+    + showBoard(board : String) : void
+    + showTurn(player : Player) : void
+    + showError(message : String) : void
+    + showPlacementPrompt(player : Player, ship : Ship) : void
+    + showShotPrompt(player : Player) : void
+    + readCoordinate() : int
+    + readOrientation() : Orientation
+  }
+
+  class ConsoleView {
+    - lastError : String
+    - lastWinner : Player
+    + ConsoleView(scanner : Scanner)
+    + lastError() : String
+    + lastWinner() : Player
+  }
+
+  class ConsoleMenu {
+    + ConsoleMenu(scanner : Scanner)
+    + chooseVersion(options : List<String>) : int
+    + confirm(prompt : String) : boolean
+  }
+
+  GameView --|> GameObserver
+  GameView <|.. ConsoleView
+}
+
+GameController --> "1" Game
+GameController --> "0..1" GameView
+GameController --> "1" GameCatalog
+GameController ..> GameFactory : crea flota/criterio
+
+class App <<main>>
+App ..> GameCatalog
+App ..> GameController : <<create>>
+App ..> ConsoleView : <<create>>
+App ..> ConsoleMenu : <<create>>
+
+note bottom of Ship
+  Cada subclase fija su tipo, longitud y simbolo:
+  Generic = 1, Submarine = 1, Cruiser = 3, Capital = 5, Null = 0.
+  El nombre se obtiene del ShipCatalog (type().displayName()).
+end note
+
+note right of TypeSunk
+  Se cumple si el enemigo tiene al menos un
+  barco de ese tipo y todos estan hundidos.
+  El tipo se identifica con ShipCatalog.
+end note
+
+note right of GameFactory
+  Cada version define flota y criterio:
+  v0: Null (manejo de errores)
+  v1: 5 Generic / FleetSunk
+  v2: 2 Generic, 1 Submarine, 1 Capital / TypeSunk(CAPITAL)
+  v3: 1 Generic, 1 Submarine, 1 Cruiser, 1 Capital / AnyOf(FleetSunk, TypeSunk(CAPITAL))
+  v4: 2 Generic, 2 Submarine, 2 Cruiser / AnyOf(TypeSunk por cada tipo)
+end note
+
+note bottom of GameCatalog
+  Cataloga las versiones disponibles.
+  Agregar una version solo toca el catalogo
+  y la nueva factory concreta.
+end note
+
+@enduml
