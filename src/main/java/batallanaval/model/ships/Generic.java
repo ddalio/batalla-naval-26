@@ -11,11 +11,6 @@ public class Generic extends Ship {
     }
 
     @Override
-    public String name() {
-        return "Barco";
-    }
-
-    @Override
     public String symbol() {
         return "R";
     }

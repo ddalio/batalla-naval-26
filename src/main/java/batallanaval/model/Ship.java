@@ -82,7 +82,9 @@ public abstract class Ship {
         return List.copyOf(result);
     }
 
-    public abstract String name();
+    public String name() {
+        return type().displayName();
+    }
 
     public abstract ShipCatalog type();
 

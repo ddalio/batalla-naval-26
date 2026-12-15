@@ -11,11 +11,6 @@ public class Cruiser extends Ship {
     }
 
     @Override
-    public String name() {
-        return "Crucero";
-    }
-
-    @Override
     public String symbol() {
         return "C";
     }

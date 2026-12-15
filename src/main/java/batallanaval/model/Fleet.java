@@ -2,6 +2,7 @@ package batallanaval.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.StringJoiner;
 
 /** Conjunto de barcos de un jugador */
 public class Fleet {
@@ -14,6 +15,23 @@ public class Fleet {
 
     public List<Ship> ships() {
         return ships;
+    }
+
+    public String shipNames() {
+        StringJoiner names = new StringJoiner(", ");
+        for (Ship ship : ships) {
+            names.add(ship.name());
+        }
+        return names.toString();
+    }
+
+    public Ship shipNamed(String name) {
+        for (Ship ship : ships) {
+            if (ship.name().equalsIgnoreCase(name)) {
+                return ship;
+            }
+        }
+        throw new IllegalArgumentException("La flota no tiene un " + name);
     }
 
     /** Flota formada solo por los barcos del tipo indicado. */

@@ -3,7 +3,6 @@ package batallanaval.steps;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import batallanaval.factory.GameCatalog;
 import batallanaval.factory.GameFactory;
 import batallanaval.model.Board;
+import batallanaval.model.Fleet;
 import batallanaval.model.Game;
 import batallanaval.model.InvalidPlacementException;
 import batallanaval.model.InvalidShotException;
@@ -71,10 +71,8 @@ public class GameSteps {
 
     @Entonces("la flota a ubicar es {string}")
     public void fleetToPlaceIs(String expectedNames) {
-        String names = factory.createFleet().ships().stream()
-                .map(Ship::name)
-                .collect(Collectors.joining(", ")); // TODO: clean code choque de trenes
-        assertEquals(expectedNames, names);
+        Fleet fleet = factory.createFleet();
+        assertEquals(expectedNames, fleet.shipNames());
     }
 
     @Cuando("el Jugador {int} dispara en la fila {int}, columna {int}")
@@ -146,15 +144,15 @@ public class GameSteps {
     }
 
     @Entonces("el juego termina y el Jugador {int} es el ganador")
-    public void gameIsOverAndWinnerIs(int playerId) {
+    public void gameIsOverAndWinnerIs(int playerId) throws IllegalAccessException {
         assertTrue(game.isOver());
-        assertEquals(playerId, game.winner().orElseThrow().id());
+        Player winner = game.winner();
+        assertEquals(playerId, winner.id());
     }
 
     @Entonces("el juego no termina")
     public void gameIsNotOver() {
         assertFalse(game.isOver());
-        assertTrue(game.winner().isEmpty());
     }
 
     @Entonces("el estado del tablero es")
@@ -166,7 +164,8 @@ public class GameSteps {
     private void placeShip(int playerId, String typeName,
             String orientationName, int row, int column) {
         Player player = playerById(playerId); 
-        Ship ship = factory.createShip(typeNamed(typeName)); 
+        ShipCatalog type = ShipCatalog.fromDisplayName(typeName);
+        Ship ship = factory.createShip(type);
         ship.setOwner(player);
         game.placeShip(player, ship, new Position(row, column), orientationNamed(orientationName));
     }
@@ -181,26 +180,14 @@ public class GameSteps {
         return new Player(playerId, "Jugador " + playerId);
     }
 
-    private ShipCatalog typeNamed(String name) { // TODO: lo deberia hacer la factory a esto/NO lo tendria q hacer el steps en tests
-        for (ShipCatalog type : ShipCatalog.values()) { 
-            try {
-                if (factory.createShip(type).name().equalsIgnoreCase(name)) {
-                    return type;
-                }
-            } catch (IllegalArgumentException ignored) {
-                // La version no ofrece este tipo de barco.
-            }
-        }
-        throw new IllegalArgumentException("Tipo de barco desconocido: " + name);
-    }
-
     private Orientation orientationNamed(String name) {
         return Orientation.valueOf(name.toUpperCase(Locale.ROOT));
     }
 
     // Un disparo rechazado no se propaga: se guarda para que un paso Entonces lo compruebe
     private void fire(int playerId, Position target) {
-        assertEquals(playerId, game.currentPlayer().id(), "No es el turno del Jugador " + playerId);
+        Player currentPlayer = game.currentPlayer();
+        assertEquals(playerId, currentPlayer.id(), "No es el turno del Jugador " + playerId);
         try {
             lastResult = game.shoot(target);
             lastError = null;

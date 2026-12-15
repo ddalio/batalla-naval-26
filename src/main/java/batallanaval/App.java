@@ -5,8 +5,6 @@ import java.util.Scanner;
 
 import batallanaval.controller.GameController;
 import batallanaval.factory.GameCatalog;
-import batallanaval.model.Board;
-import batallanaval.model.Player;
 import batallanaval.view.ConsoleMenu;
 import batallanaval.view.ConsoleView;
 
@@ -22,11 +20,7 @@ public class App {
             boolean replay = true;
             while (replay) {
                 int version = menu.chooseVersion(GameCatalog.options());
-
-                Player player1 = new Player(1, "Jugador 1");
-                Player player2 = new Player(2, "Jugador 2");
-                GameController controller =
-                        new GameController(new Board(6, 7), player1, player2, version);
+                GameController controller = new GameController(version);
                 controller.setView(view);
                 controller.play();
 

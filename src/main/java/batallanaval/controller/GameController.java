@@ -27,7 +27,13 @@ public class GameController {
     private final GameCatalog catalog = new GameCatalog();
     private GameView view;
 
-    public GameController(Board board, Player player1, Player player2, int version) {
+    public GameController(int version) {
+        this(new Board(6, 7), version);
+    }
+
+    public GameController(Board board, int version) {
+        Player player1 = new Player(1, "Jugador 1");
+        Player player2 = new Player(2, "Jugador 2");
         this.players = List.of(player1, player2);
         GameFactory factory = catalog.getFactory(version);
         this.game = new Game(board, player1, player2, factory);
@@ -37,6 +43,10 @@ public class GameController {
     public void setView(GameView view) {
         this.view = view;
         game.addObserver(view);
+    }
+
+    public Player getPlayer(int id){
+        return players.get(id - 1);
     }
 
     /** Ciclo completo de la partida: ubicacion de barcos, turnos y ganador. */
@@ -137,5 +147,9 @@ public class GameController {
 
     public boolean isOver() {
         return game.isOver();
+    }
+
+    public Player lastWinner() throws IllegalAccessException{
+        return game.winner();
     }
 }

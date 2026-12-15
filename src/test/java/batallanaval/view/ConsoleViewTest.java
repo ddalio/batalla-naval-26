@@ -20,7 +20,6 @@ class ConsoleViewTest {
 
     private final ByteArrayOutputStream output = new ByteArrayOutputStream();
     private PrintStream originalOut;
-    private Player player1;
     private Player player2;
     private GameController controller;
 
@@ -28,9 +27,8 @@ class ConsoleViewTest {
     void setUp() {
         originalOut = System.out;
         System.setOut(new PrintStream(output));
-        player1 = new Player(1, "Jugador 1");
-        player2 = new Player(2, "Jugador 2");
-        controller = new GameController(new Board(6, 7), player1, player2, 1);
+        controller = new GameController(new Board(6, 7), 1);
+        player2 = controller.players().get(1);
     }
 
     @AfterEach

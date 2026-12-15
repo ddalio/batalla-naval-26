@@ -2,7 +2,6 @@ package batallanaval.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import batallanaval.factory.GameFactory;
 import batallanaval.rules.TerminationCriterion;
@@ -96,8 +95,10 @@ public class Game {
         return winner != null;
     }
 
-    public Optional<Player> winner() {
-        return Optional.ofNullable(winner);
+    public Player winner() throws IllegalAccessException {
+        if(!isOver())
+            throw new IllegalAccessException("El juego todavía no ha terminado.");
+        return winner;
     }
 
     public Board board() {

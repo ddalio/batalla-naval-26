@@ -28,9 +28,9 @@ class GameControllerTest {
 
     @BeforeEach
     void setUp() {
-        player1 = new Player(1, "Jugador 1");
-        player2 = new Player(2, "Jugador 2");
-        controller = new GameController(new Board(6, 7), player1, player2, 1);
+        controller = new GameController(new Board(6, 7), 1);
+        player1 = controller.players().get(0);
+        player2 = controller.players().get(1);
         view = new FakeGameView();
         controller.setView(view);
     }

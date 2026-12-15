@@ -12,11 +12,6 @@ import batallanaval.model.ShipCatalog;
 public class Null extends Ship{
 
     @Override
-    public String name() {
-        return "Null";
-    }
-
-    @Override
     public ShipCatalog type() {
         return ShipCatalog.NULL;
     }

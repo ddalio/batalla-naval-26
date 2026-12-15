@@ -11,11 +11,6 @@ public class Capital extends Ship {
     }
 
     @Override
-    public String name() {
-        return "Capital";
-    }
-
-    @Override
     public String symbol() {
         return "K";
     }
