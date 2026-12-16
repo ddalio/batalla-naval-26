@@ -64,10 +64,12 @@ public class Game {
         ShotResult result = board.shoot(target);
         started = true;
         Player shooter = current;
+        Player opponent = opponentOf(shooter);
+        Fleet fleet = opponent.fleet();
 
         if (result == ShotResult.WATER) {
             current = opponentOf(shooter);
-        } else if (criterion.isMet(board.fleetOf(opponentOf(shooter)))) {
+        } else if (criterion.isMet(fleet)) {
             winner = shooter;
         }
 
