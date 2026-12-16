@@ -130,6 +130,14 @@ package model {
   class InvalidPlacementException <<exception>>
   class InvalidShotException <<exception>>
 
+  class ShotReport <<record>> {
+    + shooter : Player
+    + target : Position
+    + result : ShotResult
+    + currentPlayer : Player
+    + winner : Player
+  }
+
   interface GameObserver <<Observer>> {
     + onShot(shooter : Player, target : Position, result : ShotResult) : void
     + onGameOver(winner : Player) : void
@@ -142,6 +150,7 @@ package model {
     + Game(board : Board, player1 : Player, player2 : Player, factory : GameFactory)
     + placeShip(player : Player, ship : Ship, origin : Position, orientation : Orientation) : void
     + shoot(target : Position) : ShotResult
+    + playTurns(shotProvider, reportConsumer, errorConsumer) : void
     + currentPlayer() : Player
     + opponentOf(player : Player) : Player
     + isOver() : boolean
@@ -149,7 +158,6 @@ package model {
     + board() : Board
     + boardFormat() : String
     + players() : List<Player>
-    + addObserver(observer : GameObserver) : void
   }
 
   Ship <|-- Generic
@@ -173,7 +181,7 @@ package model {
 
   Game --> "1" Board
   Game --> "2" Player
-  Game --> "0..*" GameObserver
+  Game ..> ShotReport : <<create>>
 }
 
 ' =====================================================================
@@ -249,9 +257,11 @@ package factory {
 package controller {
   class GameController {
     - catalog : GameCatalog
+    + GameController()
     + GameController(version : int)
     + GameController(board : Board, version : int)
     + setView(view : GameView) : void
+    + runSession(view : GameView) : void
     + getPlayer(id : int) : Player
     + play() : void
     + placeFleets() : void
@@ -277,20 +287,14 @@ package view {
     + showShotPrompt(player : Player) : void
     + readCoordinate() : int
     + readOrientation() : Orientation
+    + showVersions(options : List<String>) : void
+    + readVersionChoice() : int
+    + showReplayPrompt() : void
+    + readReplayChoice() : boolean
   }
 
   class ConsoleView {
-    - lastError : String
-    - lastWinner : Player
     + ConsoleView(scanner : Scanner)
-    + lastError() : String
-    + lastWinner() : Player
-  }
-
-  class ConsoleMenu {
-    + ConsoleMenu(scanner : Scanner)
-    + chooseVersion(options : List<String>) : int
-    + confirm(prompt : String) : boolean
   }
 
   GameView --|> GameObserver
@@ -303,10 +307,8 @@ GameController --> "1" GameCatalog
 GameController ..> GameFactory : crea flota/criterio
 
 class App <<main>>
-App ..> GameCatalog
 App ..> GameController : <<create>>
 App ..> ConsoleView : <<create>>
-App ..> ConsoleMenu : <<create>>
 
 note bottom of Ship
   Cada subclase fija su tipo, longitud y simbolo:
