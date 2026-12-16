@@ -26,8 +26,8 @@ public class Game {
         this.player1 = player1;
         this.player2 = player2;
         // setear fleet de cada jugador en el tablero con el gamefactory
-        setFleet(player1, factory.createFleet());
-        setFleet(player2, factory.createFleet());
+        player1.setFleet(factory.createFleet());
+        player2.setFleet(factory.createFleet());
         this.criterion = factory.createCriterion();
         this.current = player1;
     }
@@ -95,9 +95,9 @@ public class Game {
         return winner != null;
     }
 
-    public Player winner() throws IllegalAccessException {
+    public Player winner() {
         if(!isOver())
-            throw new IllegalAccessException("El juego todavía no ha terminado.");
+            return null;
         return winner;
     }
 
@@ -115,13 +115,6 @@ public class Game {
 
     public void addObserver(GameObserver observer) {
         observers.add(observer);
-    }
-
-    private void setFleet(Player player, Fleet createFleet) {
-        for(Ship ship : createFleet.ships()) {
-            ship.setOwner(player);
-        }
-        player.setFleet(createFleet);
     }
 
     private void notifyObservers(Player shooter, Position target, ShotResult result) {

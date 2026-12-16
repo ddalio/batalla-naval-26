@@ -47,7 +47,7 @@ public class GameController {
     }
 
     /** Ciclo de sesion: elegir version, jugar y consultar si se repite. */
-    public void runSession(GameView view) {
+    public void runSession(GameView view)  {
         setView(view);
         try {
             boolean replay = true;
@@ -55,6 +55,7 @@ public class GameController {
                 int version = chooseVersion();
                 initGame(new Board(6, 7), version);
                 play();
+                view.onGameOver(game.winner());
                 view.showReplayPrompt();
                 replay = view.readReplayChoice();
             }

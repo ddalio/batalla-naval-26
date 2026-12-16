@@ -117,6 +117,10 @@ public class ConsoleView implements GameView {
 
     @Override
     public void onGameOver(Player winner) {
-        System.out.println("Gano " + winner.name());
+        if(winner == null){
+            System.out.println("El juego todavía no ha terminado");    
+        }else{
+            System.out.println("Gano " + winner.name());
+        }
     }
 }

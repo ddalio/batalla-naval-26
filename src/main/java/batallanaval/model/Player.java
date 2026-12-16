@@ -21,6 +21,9 @@ public class Player {
 
     public void setFleet(Fleet fleet) {
         this.fleet = fleet;
+        for(Ship ship : fleet.ships()) {
+            ship.setOwner(this);
+        }
     }
 
     public Fleet fleet() {
