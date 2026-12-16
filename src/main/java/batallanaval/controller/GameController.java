@@ -17,32 +17,70 @@ import batallanaval.model.Ship;
 import batallanaval.view.GameView;
 
 /**
- * Controlador: orquesta la partida (ubicacion de flotas y turnos) y traduce
+ * Controlador: orquesta la sesion y las partidas, y traduce
  * la entrada de la vista en acciones sobre el modelo.
  */
 public class GameController {
 
-    private final Game game;
-    private final List<Player> players;
-    private final GameCatalog catalog = new GameCatalog();
+    private GameCatalog catalog = new GameCatalog();
+    private Game game;
+    private List<Player> players;
     private GameView view;
+
+    public GameController() {
+    }
 
     public GameController(int version) {
         this(new Board(6, 7), version);
     }
 
     public GameController(Board board, int version) {
-        Player player1 = new Player(1, "Jugador 1");
-        Player player2 = new Player(2, "Jugador 2");
-        this.players = List.of(player1, player2);
-        GameFactory factory = catalog.getFactory(version);
-        this.game = new Game(board, player1, player2, factory);
+        initGame(board, version);
     }
 
     /** Registra la vista para que reciba las notificaciones del juego. */
     public void setView(GameView view) {
         this.view = view;
-        game.addObserver(view);
+        if (game != null) {
+            game.addObserver(view);
+        }
+    }
+
+    /** Ciclo de sesion: elegir version, jugar y consultar si se repite. */
+    public void runSession(GameView view) {
+        setView(view);
+        try {
+            boolean replay = true;
+            while (replay) {
+                int version = chooseVersion();
+                initGame(new Board(6, 7), version);
+                play();
+                view.showReplayPrompt();
+                replay = view.readReplayChoice();
+            }
+        } catch (NoSuchElementException e) {
+            // Fin de la entrada: se cierra la sesion.
+        }
+    }
+
+    private int chooseVersion() {
+        List<String> options = catalog.options();
+        while (true) {
+            view.showVersions(options);
+            int choice = view.readVersionChoice();
+            if (choice >= 1 && choice <= options.size()) {
+                return choice;
+            }
+            view.showError("Opcion invalida.");
+        }
+    }
+
+    private void initGame(Board board, int version) {
+        Player player1 = new Player(1, "Jugador 1");
+        Player player2 = new Player(2, "Jugador 2");
+        this.players = List.of(player1, player2);
+        GameFactory factory = catalog.getFactory(version);
+        this.game = new Game(board, player1, player2, factory);
     }
 
     public Player getPlayer(int id){
@@ -108,29 +146,22 @@ public class GameController {
         try {
             game.shoot(new Position(row, column));
         } catch (InvalidShotException e) {
-            if (view == null) {
-                throw e;
-            }
             view.showError(e.getMessage());
             return;
         }
-        if (view != null) {
-            view.showBoard(formatBoard());
-            if (!game.isOver()) {
-                view.showTurn(game.currentPlayer());
-            }
-        }
-    }
-
-    public void start() {
-        if (view != null) {
-            view.showBoard(formatBoard());
+        view.showBoard(formatBoard());
+        if (!game.isOver()) {
             view.showTurn(game.currentPlayer());
         }
     }
 
+    public void start() {
+        view.showBoard(formatBoard());
+        view.showTurn(game.currentPlayer());
+    }
+
     public List<String> versions() {
-        return GameCatalog.options();
+        return catalog.options();
     }
 
     public List<Player> players() {

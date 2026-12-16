@@ -1,6 +1,7 @@
 package batallanaval.view;
 
 import java.util.InputMismatchException;
+import java.util.List;
 import java.util.Scanner;
 
 import batallanaval.model.Orientation;
@@ -71,6 +72,30 @@ public class ConsoleView implements GameView {
             }
             showError("Orientacion invalida. Usa H o V.");
         }
+    }
+
+    @Override
+    public void showVersions(List<String> options) {
+        System.out.println("Elige la version:");
+        for (int i = 0; i < options.size(); i++) {
+            System.out.println((i + 1) + ". " + options.get(i));
+        }
+        System.out.print("Opcion: ");
+    }
+
+    @Override
+    public int readVersionChoice() {
+        return readInt();
+    }
+
+    @Override
+    public void showReplayPrompt() {
+        System.out.print("Jugar otra vez? (s/n): ");
+    }
+
+    @Override
+    public boolean readReplayChoice() {
+        return scanner.hasNext() && scanner.next().equalsIgnoreCase("s");
     }
 
     private int readInt() {

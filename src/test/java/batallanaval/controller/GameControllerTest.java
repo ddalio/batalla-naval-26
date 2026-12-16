@@ -101,6 +101,36 @@ class GameControllerTest {
         assertTrue(view.events().contains("gameOver"));
     }
 
+    @Test
+    void runSessionShowsVersionsAndStopsWhenNoReplay() {
+        GameController sessionController = new GameController();
+        FakeGameView sessionView = new FakeGameView();
+        sessionView.enqueueVersionChoice(1);
+        sessionView.enqueueReplayChoice(false);
+
+        // No input for placement/shots: play() catches end-of-input and session ends.
+        sessionController.runSession(sessionView);
+
+        assertTrue(sessionView.lastVersions().size() > 0);
+        assertTrue(sessionView.events().contains("versions"));
+        assertTrue(sessionView.events().contains("readVersion"));
+        assertTrue(sessionView.events().contains("readReplay"));
+    }
+
+    @Test
+    void runSessionRetriesOnInvalidVersion() {
+        GameController sessionController = new GameController();
+        FakeGameView sessionView = new FakeGameView();
+        sessionView.enqueueVersionChoice(99);
+        sessionView.enqueueVersionChoice(1);
+        sessionView.enqueueReplayChoice(false);
+
+        sessionController.runSession(sessionView);
+
+        assertTrue(sessionView.events().contains("error"));
+        assertEquals(2, sessionView.events().stream().filter("readVersion"::equals).count());
+    }
+
     private Ship firstShipOf(Player player) {
         return player.fleet().ships().get(0); // TODO: eliminar choque de trenes
     }

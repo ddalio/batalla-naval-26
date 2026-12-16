@@ -1,12 +1,16 @@
 package batallanaval.view;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.NoSuchElementException;
+
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
 import batallanaval.model.ShotResult;
-import java.util.ArrayList;
-import java.util.List;
 
 /** Vista falsa para tests: registra las llamadas en lugar de imprimir. */
 public class FakeGameView implements GameView {
@@ -20,6 +24,11 @@ public class FakeGameView implements GameView {
     private Player lastWinner;
     private Player lastPlacementPlayer;
     private Ship lastPlacementShip;
+    private List<String> lastVersions = List.of();
+    private final Deque<Integer> coordinates = new ArrayDeque<>();
+    private final Deque<Orientation> orientations = new ArrayDeque<>();
+    private final Deque<Integer> versionChoices = new ArrayDeque<>();
+    private final Deque<Boolean> replayChoices = new ArrayDeque<>();
     private final List<String> events = new ArrayList<>();
 
     @Override
@@ -54,12 +63,49 @@ public class FakeGameView implements GameView {
 
     @Override
     public int readCoordinate() {
-        return 0;
+        if (coordinates.isEmpty()) {
+            throw new NoSuchElementException();
+        }
+        return coordinates.removeFirst();
     }
 
     @Override
     public Orientation readOrientation() {
-        return Orientation.HORIZONTAL;
+        if (orientations.isEmpty()) {
+            throw new NoSuchElementException();
+        }
+        return orientations.removeFirst();
+    }
+
+    @Override
+    public void showVersions(List<String> options) {
+        this.lastVersions = List.copyOf(options);
+        events.add("versions");
+    }
+
+    @Override
+    public int readVersionChoice() {
+        events.add("readVersion");
+        return versionChoices.isEmpty() ? 1 : versionChoices.removeFirst();
+    }
+
+    @Override
+    public void showReplayPrompt() {
+        events.add("replayPrompt");
+    }
+
+    @Override
+    public boolean readReplayChoice() {
+        events.add("readReplay");
+        return replayChoices.isEmpty() ? false : replayChoices.removeFirst();
+    }
+
+    public void enqueueVersionChoice(int choice) {
+        versionChoices.addLast(choice);
+    }
+
+    public void enqueueReplayChoice(boolean choice) {
+        replayChoices.addLast(choice);
     }
 
     @Override
@@ -110,6 +156,10 @@ public class FakeGameView implements GameView {
 
     public Ship lastPlacementShip() {
         return lastPlacementShip;
+    }
+
+    public List<String> lastVersions() {
+        return lastVersions;
     }
 
     public List<String> events() {

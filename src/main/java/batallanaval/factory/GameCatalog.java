@@ -6,7 +6,7 @@ import java.util.List;
 /** Catalogo de versiones disponibles. Agregar una version solo toca este archivo. */
 public final class GameCatalog {
 
-    private static final List<GameFactory> FACTORIES = List.of(
+    private  List<GameFactory> FACTORIES = List.of(
             new GameFactoryNull(),
             new GameFactoryV1(),
             new GameFactoryV2(),
@@ -16,7 +16,7 @@ public final class GameCatalog {
     public GameCatalog() {
     }
 
-    public static List<String> options() {
+    public  List<String> options() {
         List<String> options = new ArrayList<>();
         for(GameFactory factory : FACTORIES){
             options.add(factory.description());

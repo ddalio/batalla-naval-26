@@ -1,19 +1,24 @@
 package batallanaval.view;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.io.StringReader;
+import java.util.List;
+import java.util.Scanner;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import batallanaval.controller.GameController;
 import batallanaval.model.Board;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Ship;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.io.StringReader;
-import java.util.Scanner;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 /** Tests de la vista de consola y su integracion con el controlador. */
 class ConsoleViewTest {
@@ -86,5 +91,37 @@ class ConsoleViewTest {
         controller.handleShot(4, 3);
 
         assertTrue(output.toString().contains("Gano Jugador 1"));
+    }
+
+    @Test
+    void showsVersionsAndReadsChoice() {
+        ConsoleView view = new ConsoleView(new Scanner(new StringReader("2\n")));
+        view.showVersions(List.of("V1", "V2"));
+
+        int choice = view.readVersionChoice();
+
+        assertEquals(2, choice);
+        String text = output.toString();
+        assertTrue(text.contains("Elige la version:"));
+        assertTrue(text.contains("1. V1"));
+        assertTrue(text.contains("2. V2"));
+    }
+
+    @Test
+    void readsReplayChoice() {
+        ConsoleView yes = new ConsoleView(new Scanner(new StringReader("s\n")));
+        ConsoleView no = new ConsoleView(new Scanner(new StringReader("n\n")));
+
+        assertTrue(yes.readReplayChoice());
+        assertFalse(no.readReplayChoice());
+    }
+
+    @Test
+    void showsReplayPrompt() {
+        ConsoleView view = new ConsoleView(new Scanner(new StringReader("")));
+
+        view.showReplayPrompt();
+
+        assertTrue(output.toString().contains("Jugar otra vez? (s/n): "));
     }
 }

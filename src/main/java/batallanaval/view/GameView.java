@@ -1,5 +1,7 @@
 package batallanaval.view;
 
+import java.util.List;
+
 import batallanaval.model.GameObserver;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
@@ -24,4 +26,12 @@ public interface GameView extends GameObserver {
     int readCoordinate();
 
     Orientation readOrientation();
+
+    void showVersions(List<String> options);
+
+    int readVersionChoice();
+
+    void showReplayPrompt();
+
+    boolean readReplayChoice();
 }
