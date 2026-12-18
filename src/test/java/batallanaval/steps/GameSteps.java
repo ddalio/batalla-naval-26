@@ -35,8 +35,10 @@ public class GameSteps {
             "hundido", ShotResult.SUNK);
 
     private final GameCatalog catalog = new GameCatalog();
+    private final GameFactory parserFactory = catalog.getFactory(3);
 
     private GameFactory factory = catalog.getFactory(1);
+    private BoardParser parser = new BoardParser(parserFactory);
     private Game game;
     private ShotResult lastResult;
     private InvalidShotException lastError;
@@ -58,8 +60,7 @@ public class GameSteps {
 
     @Dado("el tablero del juego comienza en el estado")
     public void theBoardStartsAs(String board) {
-        Game base = new Game(factory);
-        Board parsed = new BoardParser(base.players()).parse(board);
+        Board parsed = parser.parse(board);
         game = new Game(factory, parsed);
         lastPlacementError = null;
         lastResult = null;
