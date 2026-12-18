@@ -19,7 +19,7 @@ public class SessionSteps {
         view = new FakeGameView();
         view.enqueueVersionChoice(version);
         view.enqueueReplayChoice(false);
-        controller = new GameController();
+        controller = new GameController(view);
     }
 
     @Dado("una sesión con elecciones de versión {int} y {int} y sin revancha")
@@ -28,12 +28,12 @@ public class SessionSteps {
         view.enqueueVersionChoice(first);
         view.enqueueVersionChoice(second);
         view.enqueueReplayChoice(false);
-        controller = new GameController();
+        controller = new GameController(view);
     }
 
     @Cuando("se ejecuta la sesión")
     public void theSessionRuns() {
-        controller.runSession(view);
+        controller.runSession();
     }
 
     @Entonces("la vista mostró las versiones")

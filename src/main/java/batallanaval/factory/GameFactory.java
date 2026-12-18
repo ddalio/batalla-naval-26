@@ -1,5 +1,6 @@
 package batallanaval.factory;
 
+import batallanaval.model.Board;
 import batallanaval.model.Fleet;
 import batallanaval.model.Ship;
 import batallanaval.model.ShipCatalog;
@@ -20,4 +21,6 @@ public interface GameFactory {
     int version();
 
     String description();
+
+    Board getBoard();
 }

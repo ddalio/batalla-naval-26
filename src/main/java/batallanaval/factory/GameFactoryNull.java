@@ -2,6 +2,7 @@ package batallanaval.factory;
 
 import java.util.List;
 
+import batallanaval.model.Board;
 import batallanaval.model.Fleet;
 import batallanaval.model.Ship;
 import batallanaval.model.ShipCatalog;
@@ -43,5 +44,10 @@ public class GameFactoryNull implements GameFactory{
     @Override
     public String description() {
         return "Version 0: Ninguna version. Manejo de errores";
+    }
+
+    @Override
+    public Board getBoard() {
+        return new Board(1, 1);
     }
 }

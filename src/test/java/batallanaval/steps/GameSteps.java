@@ -1,6 +1,5 @@
 package batallanaval.steps;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -20,8 +19,6 @@ import batallanaval.model.InvalidShotException;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
-import batallanaval.model.Ship;
-import batallanaval.model.ShipCatalog;
 import batallanaval.model.ShotResult;
 import batallanaval.support.BoardParser;
 import io.cucumber.datatable.DataTable;
@@ -38,10 +35,7 @@ public class GameSteps {
             "hundido", ShotResult.SUNK);
 
     private final GameCatalog catalog = new GameCatalog();
-    private final Player player1 = new Player(1, "Jugador 1");
-    private final Player player2 = new Player(2, "Jugador 2");
 
-    // Por defecto rige la version 1; un paso "Dado que se juega la version..." la cambia
     private GameFactory factory = catalog.getFactory(1);
     private Game game;
     private ShotResult lastResult;
@@ -56,7 +50,7 @@ public class GameSteps {
     @Dado("un tablero de {int} filas y {int} columnas para la versión {int}")
     public void aBoardForVersion(int rows, int columns, int version) {
         factory = catalog.getFactory(version);
-        game = new Game(new Board(rows, columns), player1, player2, factory);
+        game = new Game(factory, rows, columns);
         lastResult = null;
         lastError = null;
         lastPlacementError = null;
@@ -64,9 +58,12 @@ public class GameSteps {
 
     @Dado("el tablero del juego comienza en el estado")
     public void theBoardStartsAs(String board) {
-        Board parsed = new BoardParser(List.of(player1, player2)).parse(board);
-        game = new Game(parsed, player1, player2, factory);
+        Game base = new Game(factory);
+        Board parsed = new BoardParser(base.players()).parse(board);
+        game = new Game(factory, parsed);
         lastPlacementError = null;
+        lastResult = null;
+        lastError = null;
     }
 
     @Entonces("la flota a ubicar es {string}")
@@ -83,7 +80,7 @@ public class GameSteps {
     @Cuando("el Jugador {int} dispara en las posiciones")
     public void playerFiresAtPositions(int playerId, DataTable positions) {
         for (Map<String, Integer> row : positions.asMaps(String.class, Integer.class)) {
-            fire(playerId, new Position(row.get("fila"), row.get("columna"))); //TODO: chequear
+            fire(playerId, new Position(row.get("fila"), row.get("columna")));
         }
     }
 
@@ -101,7 +98,8 @@ public class GameSteps {
     public void playerTriesToPlaceShip(int playerId, String typeName,
             String orientationName, int row, int column) {
         try {
-            placeShip(playerId, typeName, orientationName, row, column);
+            game.placeShip(playerId, typeName, new Position(row, column),
+                Orientation.valueOf(orientationName.toUpperCase(Locale.ROOT)));
             lastPlacementError = null;
         } catch (InvalidPlacementException | IllegalArgumentException | IllegalStateException e) {
             lastPlacementError = e;
@@ -111,7 +109,8 @@ public class GameSteps {
     @Dado("el Jugador {int} ubicó un {word} {word} en la fila {int}, columna {int}")
     public void playerPlacedShip(int playerId, String typeName,
             String orientationName, int row, int column) {
-        placeShip(playerId, typeName, orientationName, row, column);
+        game.placeShip(playerId, typeName, new Position(row, column),
+                Orientation.valueOf(orientationName.toUpperCase(Locale.ROOT)));
         lastPlacementError = null;
     }
 
@@ -144,7 +143,7 @@ public class GameSteps {
     }
 
     @Entonces("el juego termina y el Jugador {int} es el ganador")
-    public void gameIsOverAndWinnerIs(int playerId) throws IllegalAccessException {
+    public void gameIsOverAndWinnerIs(int playerId) {
         assertTrue(game.isOver());
         Player winner = game.winner();
         assertEquals(playerId, winner.id());
@@ -160,34 +159,11 @@ public class GameSteps {
         assertEquals(expectedBoard.stripTrailing(), game.board().format());
     }
 
- // TODO: tmb chequear porque no se por que esto esta aca
-    private void placeShip(int playerId, String typeName,
-            String orientationName, int row, int column) {
-        Player player = playerById(playerId); 
-        ShipCatalog type = ShipCatalog.fromDisplayName(typeName);
-        Ship ship = factory.createShip(type);
-        ship.setOwner(player);
-        game.placeShip(player, ship, new Position(row, column), orientationNamed(orientationName));
-    }
-
-    private Player playerById(int playerId) { 
-        if (playerId == player1.id()) {
-            return player1;
-        }
-        if (playerId == player2.id()) {
-            return player2;
-        }
-        return new Player(playerId, "Jugador " + playerId);
-    }
-
-    private Orientation orientationNamed(String name) {
-        return Orientation.valueOf(name.toUpperCase(Locale.ROOT));
-    }
+    
 
     // Un disparo rechazado no se propaga: se guarda para que un paso Entonces lo compruebe
     private void fire(int playerId, Position target) {
-        Player currentPlayer = game.currentPlayer();
-        assertEquals(playerId, currentPlayer.id(), "No es el turno del Jugador " + playerId);
+        assertEquals(playerId, game.currentPlayer().id(), "No es el turno del Jugador " + playerId);
         try {
             lastResult = game.shoot(target);
             lastError = null;

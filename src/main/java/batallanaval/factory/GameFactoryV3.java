@@ -2,6 +2,7 @@ package batallanaval.factory;
 
 import java.util.List;
 
+import batallanaval.model.Board;
 import batallanaval.model.Fleet;
 import batallanaval.model.Ship;
 import batallanaval.model.ShipCatalog;
@@ -17,7 +18,10 @@ import batallanaval.rules.TypeSunk;
 /** Version 3: 1 barcos genérico, 1 submarino, 1 crucero y 1 capital. 
  * Termina cuando el Capital se hunde o hunde el resto menos el capital */
 public class GameFactoryV3 implements GameFactory{
-
+    
+    private final int ROW = 15;
+    private final int COLUMN = 16;
+    
     @Override
     public TerminationCriterion createCriterion(){
         return new AnyOf(new FleetSunk(), new TypeSunk(ShipCatalog.CAPITAL));
@@ -60,5 +64,10 @@ public class GameFactoryV3 implements GameFactory{
     @Override
     public String description() {
         return "Version 3: 1 barcos genérico, 1 submarino, 1 crucero y 1 capital. Termina cuando el Capital se hunde o hunde el resto menos el capital";
+    }
+
+    @Override
+    public Board getBoard() {
+        return new Board(ROW, COLUMN);
     }
 }

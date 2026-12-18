@@ -2,6 +2,7 @@ package batallanaval.factory;
 
 import java.util.List;
 
+import batallanaval.model.Board;
 import batallanaval.model.Fleet;
 import batallanaval.model.Ship;
 import batallanaval.model.ShipCatalog;
@@ -12,6 +13,9 @@ import batallanaval.rules.TerminationCriterion;
 /** Version 1: 5 barcos génricos. 
  * Termina cuando TODOS los barcos se hunden */
 public class GameFactoryV1 implements GameFactory{
+
+    private final int ROW = 6;
+    private final int COLUMN = 7;
 
     @Override
     public TerminationCriterion createCriterion(){
@@ -47,5 +51,10 @@ public class GameFactoryV1 implements GameFactory{
     @Override
     public String description() {
         return "Version 1: 5 barcos genéricos. Termina cuando TODOS los barcos se hunden";
+    }
+
+    @Override
+    public Board getBoard() {
+        return new Board(ROW, COLUMN);
     }
 }

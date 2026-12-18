@@ -1,14 +1,14 @@
 package batallanaval.steps;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.StringReader;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import batallanaval.controller.GameController;
 import batallanaval.model.Board;
@@ -115,14 +115,15 @@ public class ConsoleSteps {
 
     @Dado("el Jugador {int} tiene un {word} en consola en la fila {int}, columna {int}")
     public void playerHasShipInConsole(int playerId, String typeName, int row, int column) {
-        batallanaval.model.Player player = controller.getPlayer(playerId);
-        batallanaval.model.Ship ship = player.fleet().shipNamed(typeName);
-        controller.placeShip(player, ship, row, column, batallanaval.model.Orientation.HORIZONTAL);
+        controller.placeShip(playerId, typeName, row, column, batallanaval.model.Orientation.HORIZONTAL);
     }
 
     @Cuando("el controlador de consola recibe un disparo en la fila {int}, columna {int}")
     public void theConsoleControllerReceivesAShot(int row, int column) {
         controller.handleShot(row, column);
+        if (controller.isOver()) {
+            view.gameOver(controller.onGameOver());
+        }
     }
 
     @Entonces("la elección de versión es {int}")

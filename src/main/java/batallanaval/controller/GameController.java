@@ -8,30 +8,34 @@ import batallanaval.factory.GameFactory;
 import batallanaval.model.Board;
 import batallanaval.model.Fleet;
 import batallanaval.model.Game;
+import batallanaval.model.GameObserver;
 import batallanaval.model.InvalidPlacementException;
 import batallanaval.model.InvalidShotException;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
 import batallanaval.model.Ship;
+import batallanaval.model.ShipCatalog;
+import batallanaval.model.ShotResult;
 import batallanaval.view.GameView;
 
 /**
  * Controlador: orquesta la sesion y las partidas, y traduce
  * la entrada de la vista en acciones sobre el modelo.
  */
-public class GameController {
+public class GameController implements GameObserver{
 
     private GameCatalog catalog = new GameCatalog();
     private Game game;
     private List<Player> players;
     private GameView view;
 
-    public GameController() {
+    public GameController(GameView view) {
+        this.view = view;
     }
 
     public GameController(int version) {
-        this(new Board(6, 7), version);
+        initGame(version);
     }
 
     public GameController(Board board, int version) {
@@ -41,21 +45,16 @@ public class GameController {
     /** Registra la vista para que reciba las notificaciones del juego. */
     public void setView(GameView view) {
         this.view = view;
-        if (game != null) {
-            game.addObserver(view);
-        }
     }
 
     /** Ciclo de sesion: elegir version, jugar y consultar si se repite. */
-    public void runSession(GameView view)  {
-        setView(view);
+    public void runSession()  {
         try {
             boolean replay = true;
             while (replay) {
                 int version = chooseVersion();
-                initGame(new Board(6, 7), version);
+                initGame(version);
                 play();
-                view.onGameOver(game.winner());
                 view.showReplayPrompt();
                 replay = view.readReplayChoice();
             }
@@ -76,12 +75,18 @@ public class GameController {
         }
     }
 
-    private void initGame(Board board, int version) {
-        Player player1 = new Player(1, "Jugador 1");
-        Player player2 = new Player(2, "Jugador 2");
-        this.players = List.of(player1, player2);
+    private void initGame(int version) {
         GameFactory factory = catalog.getFactory(version);
-        this.game = new Game(board, player1, player2, factory);
+        this.game = new Game(factory);
+        this.players = game.players();
+        this.game.addObserver(this);
+    }
+
+    private void initGame(Board board, int version) {
+        GameFactory factory = catalog.getFactory(version);
+        this.game = new Game(factory, board);
+        this.players = game.players();
+        this.game.addObserver(this);
     }
 
     public Player getPlayer(int id){
@@ -113,12 +118,14 @@ public class GameController {
 
     private void placeShipWithView(Player player, Ship ship) {
         while (true) {
-            view.showPlacementPrompt(player, ship);
+            String placementPrompt = makePlacementPrompt(player, ship);
+            view.showPlacementPrompt(placementPrompt);
             int row = view.readCoordinate();
             int column = view.readCoordinate();
             Orientation orientation = view.readOrientation();
             try {
-                placeShip(player, ship, row, column, orientation);
+                Position origin = new Position(row, column);
+                game.placeShip(ship, origin, orientation);
                 view.showBoard(formatBoard());
                 return;
             } catch (InvalidPlacementException e) {
@@ -131,16 +138,40 @@ public class GameController {
     private void playTurns() {
         while (!game.isOver()) {
             Player player = game.currentPlayer();
-            view.showShotPrompt(player);
+            view.showShotPrompt(player.name());
             int row = view.readCoordinate();
             int column = view.readCoordinate();
             handleShot(row, column);
         }
+        String gameOverPrompt = onGameOver();
+        view.gameOver(gameOverPrompt);
     }
 
-    public void placeShip(Player player, Ship ship, int row, int column, Orientation orientation) {
-        Position origin = new Position(row, column);
-        game.placeShip(player, ship, origin, orientation);
+    public void placeShip(int playerId, String typeName, int row, int column, Orientation orientation) {
+        game.placeShip(playerId, typeName, new Position(row, column), orientation);
+    }
+
+    public Ship shipOf(int playerId, ShipCatalog type) {
+        return game.shipOf(playerId, type);
+    }
+
+    public void placeShip(Ship ship, int row, int column, Orientation orientation) {
+        game.placeShip(ship, new Position(row, column), orientation);
+    }
+
+    @Override
+    public String onShot(Player shooter, Position target, ShotResult result) {
+        return shooter + " dispara en fila " + target.row()
+                + ", columna " + target.column() + ": " + result;
+    }
+
+    @Override
+    public String onGameOver() {
+        Player winner = lastWinner();
+        String message = winner == null
+                ? "El juego todavía no ha terminado"
+                : "Gano " + winner.name();
+        return message;
     }
 
     public void handleShot(int row, int column) {
@@ -152,13 +183,15 @@ public class GameController {
         }
         view.showBoard(formatBoard());
         if (!game.isOver()) {
-            view.showTurn(game.currentPlayer());
+            Player player = game.currentPlayer();
+            view.showTurn(player.name());
         }
     }
 
     public void start() {
         view.showBoard(formatBoard());
-        view.showTurn(game.currentPlayer());
+        Player player = game.currentPlayer();
+        view.showTurn(player.name());
     }
 
     public List<String> versions() {
@@ -181,7 +214,12 @@ public class GameController {
         return game.isOver();
     }
 
-    public Player lastWinner() throws IllegalAccessException{
+    public Player lastWinner() {
         return game.winner();
+    }
+
+    private String makePlacementPrompt(Player player, Ship ship) {
+        return player.name() + ", ubica " + ship.name()
+                + " (largo " + ship.length() + ") en fila columna orientacion (H/V): ";
     }
 }

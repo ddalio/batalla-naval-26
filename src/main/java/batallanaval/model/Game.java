@@ -21,13 +21,24 @@ public class Game {
     private Player winner;
     private boolean started;
 
+    public Game(GameFactory factory) {
+        this(factory, factory.getBoard());
+    }
+
+    public Game(GameFactory factory, Board board) {
+        this(board, new Player(1, "Jugador 1"), new Player(2, "Jugador 2"), factory);
+    }
+
+    public Game(GameFactory factory, int rows, int columns) {
+        this(factory, new Board(rows, columns));
+    }
+
     public Game(Board board, Player player1, Player player2, GameFactory factory) {
         this.board = board;
         this.player1 = player1;
         this.player2 = player2;
-        // setear fleet de cada jugador en el tablero con el gamefactory
-        player1.setFleet(factory.createFleet());
-        player2.setFleet(factory.createFleet());
+        this.player1.setFleet(factory.createFleet());
+        this.player2.setFleet(factory.createFleet());
         this.criterion = factory.createCriterion();
         this.current = player1;
     }
@@ -39,12 +50,35 @@ public class Game {
      * Pre: no hubo disparos todavia (IllegalStateException) y la ubicacion es valida
      * (InvalidPlacementException).
      */
-    public void placeShip(Player player, Ship ship, Position origin, Orientation orientation) {
-        opponentOf(player); // valida que el jugador participe
+    public void placeShip(Ship ship, Position origin, Orientation orientation) {
+        opponentOf(ship.owner()); // valida que el jugador participe
         if (started) {
             throw new IllegalStateException("No se pueden ubicar barcos una vez iniciados los disparos");
         }
         board.place(ship, origin, orientation);
+    }
+
+    public void placeShip(int playerId, String typeName, Position origin, Orientation orientation) {
+        Ship ship = shipOf(playerId, typeName);
+        placeShip(ship, origin, orientation);
+    }
+
+    public Ship shipOf(int playerId, String typeName) {
+        return player(playerId).fleet().shipNamed(typeName);
+    }
+
+    public Ship shipOf(int playerId, ShipCatalog type) {
+        for (Ship ship : player(playerId).fleet().ships()) {
+            if (ship.type() == type && ship.positions() == null) {
+                return ship;
+            }
+        }
+        for (Ship ship : player(playerId).fleet().ships()) {
+            if (ship.type() == type) {
+                return ship;
+            }
+        }
+        throw new IllegalArgumentException("La flota no tiene un " + type.displayName());
     }
 
     /**
@@ -65,7 +99,7 @@ public class Game {
         started = true;
         Player shooter = current;
         Player opponent = opponentOf(shooter);
-        Fleet fleet = opponent.fleet();
+        Fleet fleet = board.fleetOf(opponent);
 
         if (result == ShotResult.WATER) {
             current = opponentOf(shooter);
@@ -91,6 +125,16 @@ public class Game {
             return player1;
         }
         throw new IllegalArgumentException("El jugador no participa del juego: " + player);
+    }
+
+    public Player player(int id) {
+        if (player1.id() == id) {
+            return player1;
+        }
+        if (player2.id() == id) {
+            return player2;
+        }
+        throw new IllegalArgumentException("El jugador no participa del juego: " + id);
     }
 
     public boolean isOver() {
@@ -123,7 +167,7 @@ public class Game {
         for (GameObserver observer : observers) {
             observer.onShot(shooter, target, result);
             if (isOver()) {
-                observer.onGameOver(winner);
+                observer.onGameOver();
             }
         }
     }

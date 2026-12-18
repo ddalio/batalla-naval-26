@@ -34,6 +34,15 @@ public class Fleet {
         throw new IllegalArgumentException("La flota no tiene un " + name);
     }
 
+    public Ship unplacedShipNamed(String name) {
+        for (Ship ship : ships) {
+            if (ship.name().equalsIgnoreCase(name) && ship.positions() == null) {
+                return ship;
+            }
+        }
+        return shipNamed(name);
+    }
+
     /** Flota formada solo por los barcos del tipo indicado. */
     public Fleet ofType(ShipCatalog type) {
         List<Ship> matchingShips = new ArrayList<>();

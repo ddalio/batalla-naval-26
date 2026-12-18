@@ -7,23 +7,18 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import batallanaval.model.Orientation;
-import batallanaval.model.Player;
-import batallanaval.model.Position;
-import batallanaval.model.Ship;
-import batallanaval.model.ShotResult;
 
 /** Vista falsa para tests: registra las llamadas en lugar de imprimir. */
 public class FakeGameView implements GameView {
 
     private String lastBoard;
-    private Player lastTurn;
+    private String lastTurn;
     private String lastError;
-    private Player lastShooter;
-    private Position lastTarget;
-    private ShotResult lastResult;
-    private Player lastWinner;
-    private Player lastPlacementPlayer;
-    private Ship lastPlacementShip;
+    private String lastShooter;
+    private String lastTarget;
+    private String lastResult;
+    private String lastWinner;
+    private String lastWinnerPrompt;
     private List<String> lastVersions = List.of();
     private final Deque<Integer> coordinates = new ArrayDeque<>();
     private final Deque<Orientation> orientations = new ArrayDeque<>();
@@ -38,7 +33,7 @@ public class FakeGameView implements GameView {
     }
 
     @Override
-    public void showTurn(Player player) {
+    public void showTurn(String player) {
         this.lastTurn = player;
         events.add("turn");
     }
@@ -50,14 +45,12 @@ public class FakeGameView implements GameView {
     }
 
     @Override
-    public void showPlacementPrompt(Player player, Ship ship) {
-        this.lastPlacementPlayer = player;
-        this.lastPlacementShip = ship;
+    public void showPlacementPrompt(String prompt) {
         events.add("placement");
     }
 
     @Override
-    public void showShotPrompt(Player player) {
+    public void showShotPrompt(String player) {
         events.add("shotPrompt");
     }
 
@@ -108,17 +101,13 @@ public class FakeGameView implements GameView {
         replayChoices.addLast(choice);
     }
 
-    @Override
-    public void onShot(Player shooter, Position target, ShotResult result) {
-        this.lastShooter = shooter;
-        this.lastTarget = target;
-        this.lastResult = result;
-        events.add("shot");
-    }
 
     @Override
-    public void onGameOver(Player winner) {
-        this.lastWinner = winner;
+    public void gameOver(String winnerPrompt) {
+        lastWinnerPrompt = winnerPrompt;
+        lastWinner = winnerPrompt.startsWith("Gano ")
+                ? winnerPrompt.substring("Gano ".length())
+                : null;
         events.add("gameOver");
     }
 
@@ -126,7 +115,7 @@ public class FakeGameView implements GameView {
         return lastBoard;
     }
 
-    public Player lastTurn() {
+    public String lastTurn() {
         return lastTurn;
     }
 
@@ -134,29 +123,23 @@ public class FakeGameView implements GameView {
         return lastError;
     }
 
-    public Player lastShooter() {
+    public String lastShooter() {
         return lastShooter;
     }
 
-    public Position lastTarget() {
+    public String lastTarget() {
         return lastTarget;
     }
 
-    public ShotResult lastResult() {
+    public String lastResult() {
         return lastResult;
     }
 
-    public Player lastWinner() {
+    public String lastWinner() {
         return lastWinner;
     }
 
-    public Player lastPlacementPlayer() {
-        return lastPlacementPlayer;
-    }
 
-    public Ship lastPlacementShip() {
-        return lastPlacementShip;
-    }
 
     public List<String> lastVersions() {
         return lastVersions;

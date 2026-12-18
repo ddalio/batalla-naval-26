@@ -5,10 +5,6 @@ import java.util.List;
 import java.util.Scanner;
 
 import batallanaval.model.Orientation;
-import batallanaval.model.Player;
-import batallanaval.model.Position;
-import batallanaval.model.Ship;
-import batallanaval.model.ShotResult;
 
 /**
  * Vista por consola. Solo se encarga de mostrar datos y leer entrada;
@@ -17,6 +13,10 @@ import batallanaval.model.ShotResult;
 public class ConsoleView implements GameView {
 
     private final Scanner scanner;
+
+    public ConsoleView() {
+        this(new Scanner(System.in));
+    }
 
     public ConsoleView(Scanner scanner) {
         this.scanner = scanner;
@@ -28,8 +28,8 @@ public class ConsoleView implements GameView {
     }
 
     @Override
-    public void showTurn(Player player) {
-        System.out.println("Turno de " + player.name());
+    public void showTurn(String player) {
+        System.out.println("Turno de " + player);
     }
 
     @Override
@@ -38,14 +38,13 @@ public class ConsoleView implements GameView {
     }
 
     @Override
-    public void showPlacementPrompt(Player player, Ship ship) {
-        System.out.print(player.name() + ", ubica " + ship.name()
-                + " (largo " + ship.length() + ") en fila columna orientacion (H/V): ");
+    public void showPlacementPrompt(String prompt) {
+        System.out.print(prompt);
     }
 
     @Override
-    public void showShotPrompt(Player player) {
-        System.out.print(player.name() + ", dispara (fila columna): ");
+    public void showShotPrompt(String player) {
+        System.out.print(player + ", dispara (fila columna): ");
     }
 
     @Override
@@ -107,20 +106,10 @@ public class ConsoleView implements GameView {
                 scanner.nextLine();
             }
         }
-    }
+    }    
 
     @Override
-    public void onShot(Player shooter, Position target, ShotResult result) {
-        System.out.println(shooter.name() + " dispara en fila " + target.row()
-                + ", columna " + target.column() + ": " + result);
-    }
-
-    @Override
-    public void onGameOver(Player winner) {
-        if(winner == null){
-            System.out.println("El juego todavía no ha terminado");    
-        }else{
-            System.out.println("Gano " + winner.name());
-        }
+    public void gameOver(String winnerPrompt) {
+        System.out.println(winnerPrompt);
     }
 }
