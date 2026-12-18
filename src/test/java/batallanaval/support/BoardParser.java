@@ -14,7 +14,6 @@ import batallanaval.model.ShipCatalog;
 import batallanaval.model.ships.Capital;
 import batallanaval.model.ships.Cruiser;
 import batallanaval.model.ships.Generic;
-import batallanaval.model.ships.Null;
 import batallanaval.model.ships.Submarine;
 
 /** Convierte un tablero escrito como texto en un {@link Board} con barcos ubicados. */
@@ -121,7 +120,6 @@ public class BoardParser {
             case SUBMARINE -> new Submarine();
             case CRUISER -> new Cruiser();
             case CAPITAL -> new Capital();
-            case NULL -> new Null();
         };
     }
 }

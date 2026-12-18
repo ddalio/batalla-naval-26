@@ -36,6 +36,6 @@ public final class GameCatalog {
         } catch (Exception e) {
             throw new IllegalArgumentException("Versión desconocida: " + version);
         }
-        return new GameFactoryNull();                       
+        return null;                       
     }
 }

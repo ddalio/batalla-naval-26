@@ -4,8 +4,7 @@ public enum ShipCatalog {
     GENERIC("Barco"),
     SUBMARINE("Submarino"),
     CRUISER("Crucero"),
-    CAPITAL("Capital"),
-    NULL("Null");
+    CAPITAL("Capital");
 
     private final String displayName;
 
