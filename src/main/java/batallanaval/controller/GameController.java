@@ -148,15 +148,12 @@ public class GameController implements GameObserver{
     }
 
     public void placeShip(int playerId, String typeName, int row, int column, Orientation orientation) {
-        game.placeShip(playerId, typeName, new Position(row, column), orientation);
+        Ship ship = game.shipOf(playerId, typeName);
+        game.placeShip(ship, new Position(row, column), orientation);
     }
 
     public Ship shipOf(int playerId, ShipCatalog type) {
-        return game.shipOf(playerId, type);
-    }
-
-    public void placeShip(Ship ship, int row, int column, Orientation orientation) {
-        game.placeShip(ship, new Position(row, column), orientation);
+        return game.shipOf(playerId, type.displayName());
     }
 
     @Override

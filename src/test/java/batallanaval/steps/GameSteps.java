@@ -18,6 +18,7 @@ import batallanaval.model.InvalidShotException;
 import batallanaval.model.Orientation;
 import batallanaval.model.Player;
 import batallanaval.model.Position;
+import batallanaval.model.Ship;
 import batallanaval.model.ShotResult;
 import batallanaval.support.BoardParser;
 import io.cucumber.datatable.DataTable;
@@ -98,7 +99,8 @@ public class GameSteps {
     public void playerTriesToPlaceShip(int playerId, String typeName,
             String orientationName, int row, int column) {
         try {
-            game.placeShip(playerId, typeName, new Position(row, column),
+            Ship ship = game.shipOf(playerId, typeName);
+            game.placeShip(ship, new Position(row, column),
                 Orientation.fromText(orientationName));
             lastPlacementError = null;
         } catch (InvalidPlacementException | IllegalArgumentException | IllegalStateException e) {
@@ -107,9 +109,9 @@ public class GameSteps {
     }
 
     @Dado("el Jugador {int} ubicó un {word} {word} en la fila {int}, columna {int}")
-    public void playerPlacedShip(int playerId, String typeName,
-            String orientationName, int row, int column) {
-        game.placeShip(playerId, typeName, new Position(row, column),
+    public void playerPlacedShip(int playerId, String typeName, String orientationName, int row, int column) {
+        Ship ship = game.shipOf(playerId, typeName);
+        game.placeShip(ship, new Position(row, column),
                 Orientation.fromText(orientationName));
         lastPlacementError = null;
     }

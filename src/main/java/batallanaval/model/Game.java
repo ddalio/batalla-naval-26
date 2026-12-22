@@ -58,22 +58,10 @@ public class Game {
         board.place(ship, origin, orientation);
     }
 
-    public void placeShip(int playerId, String typeName, Position origin, Orientation orientation) {
-        Ship ship = shipOf(playerId, typeName);
-        placeShip(ship, origin, orientation);
-    }
-
     public Ship shipOf(int playerId, String typeName) {
         Player player = player(playerId);
         Fleet fleet = player.fleet();
-        return fleet.shipNamed(typeName);
-    }
-
-    public Ship shipOf(int playerId, ShipCatalog type) {
-        Player player = player(playerId);
-        Fleet fleet = player.fleet();
-        String name = type.displayName();
-        return fleet.unplacedShipNamed(name);
+        return fleet.unplacedShipNamed(typeName);
     }
 
     /**
