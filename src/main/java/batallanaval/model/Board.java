@@ -2,7 +2,6 @@ package batallanaval.model;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.StringJoiner;
 
 /**
@@ -64,7 +63,7 @@ public class Board {
             if (!isInside(position)) {
                 throw new InvalidPlacementException("El barco se sale del tablero en " + position);
             }
-            if (shipAt(position).isPresent()) {
+            if (hasShipAt(position)) {
                 throw new InvalidPlacementException("La posicion " + position + " ya esta ocupada");
             }
         }
@@ -75,21 +74,29 @@ public class Board {
         ships.add(ship);
     }
 
-    /** Barco que ocupa la posicion, o vacio si hay agua o esta fuera del tablero. */
-    public Optional<Ship> shipAt(Position position) {
+    /** Barco que ocupa la posicion, o null si hay agua o esta fuera del tablero. */
+    public Ship shipAt(Position position) {
         if (!isInside(position)) {
-            return Optional.empty();
+            return null;
         }
-        return Optional.ofNullable(grid[position.row()][position.column()]);
+        return grid[position.row()][position.column()];
+    }
+
+    /** Verdadero si hay un barco en la posicion. */
+    public boolean hasShipAt(Position position) {
+        return shipAt(position) != null;
+    }
+
+    /** Verdadero si el jugador tiene un barco en la posicion. */
+    public boolean hasShipOf(Player player, Position position) {
+        Ship ship = shipAt(position);
+        return ship != null && ship.isOwnedBy(player);
     }
 
     /** Verdadero si hay un barco en la posicion y ya fue impactada en ella. */
     public boolean isHit(Position position) {
-        Ship ship = shipAt(position).orElse(null);
-        if (ship == null) {
-            return false;
-        }   
-        return ship.isHitAt(position);
+        Ship ship = shipAt(position);
+        return ship != null && ship.isHitAt(position);
     }
 
     /**
@@ -107,12 +114,11 @@ public class Board {
             throw new InvalidShotException("No se puede disparar dos veces a la misma posicion");
         }
 
-        Optional<Ship> target = shipAt(position);
-        if (target.isEmpty()) {
+        Ship ship = shipAt(position);
+        if (ship == null) {
             return ShotResult.WATER;
         }
 
-        Ship ship = target.get();
         ship.hit(position);
         return ship.isSunk() ? ShotResult.SUNK : ShotResult.HIT;
     }
@@ -138,14 +144,13 @@ public class Board {
 
     // Un barco intacto se muestra como símbolo + id del jugador, por ejemplo S1.
     private String formatCell(Position position) {
-        Optional<Ship> shipOrNull = shipAt(position);
-        if (shipOrNull.isEmpty()) {
+        Ship ship = shipAt(position);
+        if (ship == null) {
             return "--";
         }
         if (isHit(position)) {
             return "XX";
         }
-        Ship ship = shipOrNull.get();
         return ship.label();
     }
 

@@ -28,6 +28,10 @@ public abstract class Ship {
         return owner;
     }
 
+    public boolean isOwnedBy(Player player) {
+        return owner.equals(player);
+    }
+
     public List<Position> positions() {
         return positions;
     }

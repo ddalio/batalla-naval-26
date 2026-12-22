@@ -56,7 +56,7 @@ public class BoardParser {
         }
 
         Position origin = new Position(row, column);
-        if (board.shipAt(origin).isPresent()) {
+        if (board.hasShipAt(origin)) {
             return;
         }
         placeShipAt(board, cells, token, origin);
@@ -133,7 +133,7 @@ public class BoardParser {
         if (!board.isInside(position)) {
             return false;
         }
-        if (board.shipAt(position).isPresent()) {
+        if (board.hasShipAt(position)) {
             return false;
         }
         return token.equals(cells[position.row()][position.column()]);

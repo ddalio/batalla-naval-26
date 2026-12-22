@@ -86,7 +86,7 @@ public class Game {
         if (isOver()) {
             throw new IllegalStateException("El juego ya termino");
         }
-        if (board.shipAt(target).filter(ship -> ship.owner().equals(current)).isPresent()) {
+        if (board.hasShipOf(current, target)) {
             throw new InvalidShotException("No se puede disparar a un barco propio");
         }
 
