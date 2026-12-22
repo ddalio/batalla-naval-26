@@ -11,5 +11,6 @@ public class App {
     public static void main(String[] args) {
         GameView view = new ConsoleView();
         GameController controller = new GameController(view);
+        controller.runSession();
     }
 }

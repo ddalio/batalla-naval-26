@@ -1,6 +1,5 @@
 package batallanaval.steps;
 
-import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -100,7 +99,7 @@ public class GameSteps {
             String orientationName, int row, int column) {
         try {
             game.placeShip(playerId, typeName, new Position(row, column),
-                Orientation.valueOf(orientationName.toUpperCase(Locale.ROOT)));
+                Orientation.fromText(orientationName));
             lastPlacementError = null;
         } catch (InvalidPlacementException | IllegalArgumentException | IllegalStateException e) {
             lastPlacementError = e;
@@ -111,7 +110,7 @@ public class GameSteps {
     public void playerPlacedShip(int playerId, String typeName,
             String orientationName, int row, int column) {
         game.placeShip(playerId, typeName, new Position(row, column),
-                Orientation.valueOf(orientationName.toUpperCase(Locale.ROOT)));
+                Orientation.fromText(orientationName));
         lastPlacementError = null;
     }
 
