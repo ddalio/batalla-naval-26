@@ -1,4 +1,4 @@
-w# Ejercicio 3: particionado del espacio de entradas
+# Ejercicio 3: particionado del espacio de entradas
 
 Este documento cubre el ejercicio 3 del enunciado con dos particionados que se
 implementan como tests BDD:
@@ -18,6 +18,8 @@ Los requisitos irrealizables se describen por separado al final.
 - Sxx: escenario general de `src/test/resources/features/juego.feature`.
 - DP-PWC-x: escenario de partición de disparos en `particion-disparo-pwc.feature`.
 - UB-BCC-x: escenario de partición de ubicación en `particion-ubicacion-bcc.feature`.
+- Los tags de requisitos PWC se nombran con el par de bloques (`B-PWC-Xb1-Yb2`).
+- Los tags de requisitos BCC se nombran con el bloque cambiado respecto de la base (`E-BCC-E1b2`), y la base con todos sus bloques (`E-BCC-E1b1-E2b1-E3b1-E4b1-E5b1-E6b1`).
 - M01: escenario de integración MVC en `mvc.feature`.
 
 Inventario de tests BDD relevantes:
@@ -75,18 +77,18 @@ Restricciones entre bloques:
 
 Requisitos PWC (todos los pares de bloques de características distintas):
 
-| Requisito | Par cubierto | Test BDD | Estado |
-| --- | --- | --- | --- |
-| B-PWC-1 | (agua, oponente) | DP-PWC-1 | Existente |
-| B-PWC-2 | (impacto, mismo) | DP-PWC-2 | Existente |
-| B-PWC-3 | (hundido, mismo) | DP-PWC-3 | Existente |
-| B-PWC-4 | (agua, continúa) | DP-PWC-1 | Existente |
-| B-PWC-5 | (impacto, continúa) | DP-PWC-2 | Existente |
-| B-PWC-6 | (hundido, continúa) | DP-PWC-3 | Existente |
-| B-PWC-7 | (hundido, termina) | DP-PWC-4 | Existente |
-| B-PWC-8 | (oponente, continúa) | DP-PWC-1 | Existente |
-| B-PWC-9 | (mismo, continúa) | DP-PWC-2, DP-PWC-3 | Existente |
-| B-PWC-10 | (mismo, termina) | DP-PWC-4 | Existente |
+| Requisito | Par cubierto | Par en bloques | Test BDD | Estado |
+| --- | --- | --- | --- | --- |
+| B-PWC-Xb1-Yb2 | (agua, oponente) | (Xb1, Yb2) | DP-PWC-1 | Existente |
+| B-PWC-Xb2-Yb1 | (impacto, mismo) | (Xb2, Yb1) | DP-PWC-2 | Existente |
+| B-PWC-Xb3-Yb1 | (hundido, mismo) | (Xb3, Yb1) | DP-PWC-3 | Existente |
+| B-PWC-Xb1-Zb1 | (agua, continúa) | (Xb1, Zb1) | DP-PWC-1 | Existente |
+| B-PWC-Xb2-Zb1 | (impacto, continúa) | (Xb2, Zb1) | DP-PWC-2 | Existente |
+| B-PWC-Xb3-Zb1 | (hundido, continúa) | (Xb3, Zb1) | DP-PWC-3 | Existente |
+| B-PWC-Xb3-Zb2 | (hundido, termina) | (Xb3, Zb2) | DP-PWC-4 | Existente |
+| B-PWC-Yb2-Zb1 | (oponente, continúa) | (Yb2, Zb1) | DP-PWC-1 | Existente |
+| B-PWC-Yb1-Zb1 | (mismo, continúa) | (Yb1, Zb1) | DP-PWC-2, DP-PWC-3 | Existente |
+| B-PWC-Yb1-Zb2 | (mismo, termina) | (Yb1, Zb2) | DP-PWC-4 | Existente |
 
 Los 4 escenarios agrupados cubren los 10 pares PWC sin duplicar casos. Otros
 escenarios generales de `juego.feature` también ejercitan estas combinaciones
@@ -121,14 +123,14 @@ Requisitos BCC (`1 + Σ(Bi - 1) = 1 + 1 + 1 + 1 + 1 + 2 + 1 = 8`):
 
 | Requisito | Cambio respecto de la base | Resultado esperado | Test BDD | Estado |
 | --- | --- | --- | --- | --- |
-| E-BCC-0 | ninguno (base, Crucero horizontal) | ubicación válida | UB-BCC-0 | Existente |
-| E-BCC-1 | jugador ajeno | `IllegalArgumentException` | UB-BCC-1 | Existente |
-| E-BCC-2 | fuera del tablero | `InvalidPlacementException` | UB-BCC-2 | Existente |
-| E-BCC-3 | celdas ocupadas | `InvalidPlacementException` | UB-BCC-3 | Existente |
-| E-BCC-4 | orientación vertical (Crucero vertical) | ubicación válida de largo 3 | UB-BCC-4 | Existente |
-| E-BCC-5 | tipo Barco (horizontal) | ubicación válida de largo 1 | UB-BCC-5 | Existente |
-| E-BCC-6 | tipo Capital (horizontal) | ubicación válida de largo 5 | UB-BCC-6 | Existente |
-| E-BCC-7 | después del primer disparo | `IllegalStateException` | UB-BCC-7 | Existente |
+| E-BCC-E1b1-E2b1-E3b1-E4b1-E5b1-E6b1 | ninguno (base, Crucero horizontal) | ubicación válida | UB-BCC-0 | Existente |
+| E-BCC-E1b2 | jugador ajeno | `IllegalArgumentException` | UB-BCC-1 | Existente |
+| E-BCC-E2b2 | fuera del tablero | `InvalidPlacementException` | UB-BCC-2 | Existente |
+| E-BCC-E3b2 | celdas ocupadas | `InvalidPlacementException` | UB-BCC-3 | Existente |
+| E-BCC-E4b2 | orientación vertical (Crucero vertical) | ubicación válida de largo 3 | UB-BCC-4 | Existente |
+| E-BCC-E5b2 | tipo Barco (horizontal) | ubicación válida de largo 1 | UB-BCC-5 | Existente |
+| E-BCC-E5b3 | tipo Capital (horizontal) | ubicación válida de largo 5 | UB-BCC-6 | Existente |
+| E-BCC-E6b2 | después del primer disparo | `IllegalStateException` | UB-BCC-7 | Existente |
 
 Los escenarios `UB-BCC-*` quedan separados en un feature dedicado y cada uno
 comenta el caso base o el bloque que cambia. Los escenarios S08, S09 y S11
@@ -165,18 +167,18 @@ semántica del juego; no deben agregarse como escenarios válidos:
 
 | ID | Requisito | Escenario | Archivo |
 | --- | --- | --- | --- |
-| DP-PWC-1 | B-PWC-1, B-PWC-4, B-PWC-8 | Agua pasa el turno y el juego continúa | `particion-disparo-pwc.feature` |
-| DP-PWC-2 | B-PWC-2, B-PWC-5, B-PWC-9 | Impacto que no hunde conserva el turno y el juego continúa | `particion-disparo-pwc.feature` |
-| DP-PWC-3 | B-PWC-3, B-PWC-6, B-PWC-9 | Hundido que no termina conserva el turno y el juego continúa | `particion-disparo-pwc.feature` |
-| DP-PWC-4 | B-PWC-7, B-PWC-10 | Hundido que termina la partida da la victoria al tirador | `particion-disparo-pwc.feature` |
-| UB-BCC-0 | E-BCC-0 | Base - Crucero horizontal en celdas libres antes del primer disparo | `particion-ubicacion-bcc.feature` |
-| UB-BCC-1 | E-BCC-1 | Jugador que no participa no puede ubicar barcos | `particion-ubicacion-bcc.feature` |
-| UB-BCC-2 | E-BCC-2 | No se puede ubicar un Crucero horizontal fuera del tablero | `particion-ubicacion-bcc.feature` |
-| UB-BCC-3 | E-BCC-3 | No se puede ubicar un Crucero horizontal sobre una celda ocupada | `particion-ubicacion-bcc.feature` |
-| UB-BCC-4 | E-BCC-4 | Un Crucero vertical se puede ubicar en celdas libres | `particion-ubicacion-bcc.feature` |
-| UB-BCC-5 | E-BCC-5 | Un Barco horizontal se puede ubicar en celdas libres | `particion-ubicacion-bcc.feature` |
-| UB-BCC-6 | E-BCC-6 | Un Capital horizontal se puede ubicar en celdas libres | `particion-ubicacion-bcc.feature` |
-| UB-BCC-7 | E-BCC-7 | No se puede ubicar un barco después del primer disparo | `particion-ubicacion-bcc.feature` |
+| DP-PWC-1 | B-PWC-Xb1-Yb2, B-PWC-Xb1-Zb1, B-PWC-Yb2-Zb1 | Agua pasa el turno y el juego continúa | `particion-disparo-pwc.feature` |
+| DP-PWC-2 | B-PWC-Xb2-Yb1, B-PWC-Xb2-Zb1, B-PWC-Yb1-Zb1 | Impacto que no hunde conserva el turno y el juego continúa | `particion-disparo-pwc.feature` |
+| DP-PWC-3 | B-PWC-Xb3-Yb1, B-PWC-Xb3-Zb1, B-PWC-Yb1-Zb1 | Hundido que no termina conserva el turno y el juego continúa | `particion-disparo-pwc.feature` |
+| DP-PWC-4 | B-PWC-Xb3-Zb2, B-PWC-Yb1-Zb2 | Hundido que termina la partida da la victoria al tirador | `particion-disparo-pwc.feature` |
+| UB-BCC-0 | E-BCC-E1b1-E2b1-E3b1-E4b1-E5b1-E6b1 | Base - Crucero horizontal en celdas libres antes del primer disparo | `particion-ubicacion-bcc.feature` |
+| UB-BCC-1 | E-BCC-E1b2 | Jugador que no participa no puede ubicar barcos | `particion-ubicacion-bcc.feature` |
+| UB-BCC-2 | E-BCC-E2b2 | No se puede ubicar un Crucero horizontal fuera del tablero | `particion-ubicacion-bcc.feature` |
+| UB-BCC-3 | E-BCC-E3b2 | No se puede ubicar un Crucero horizontal sobre una celda ocupada | `particion-ubicacion-bcc.feature` |
+| UB-BCC-4 | E-BCC-E4b2 | Un Crucero vertical se puede ubicar en celdas libres | `particion-ubicacion-bcc.feature` |
+| UB-BCC-5 | E-BCC-E5b2 | Un Barco horizontal se puede ubicar en celdas libres | `particion-ubicacion-bcc.feature` |
+| UB-BCC-6 | E-BCC-E5b3 | Un Capital horizontal se puede ubicar en celdas libres | `particion-ubicacion-bcc.feature` |
+| UB-BCC-7 | E-BCC-E6b2 | No se puede ubicar un barco después del primer disparo | `particion-ubicacion-bcc.feature` |
 
 ---
 

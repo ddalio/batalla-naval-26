@@ -14,9 +14,9 @@
 #   - hundido => mismo jugador (nunca pasa el turno); Z depende de la versión/regla
 Característica: Partición de disparos válidos (PWC)
 
-  # B-PWC-1 (agua, oponente), B-PWC-4 (agua, continúa), B-PWC-8 (oponente, continúa)
+  # B-PWC-Xb1-Yb2 (agua, oponente), B-PWC-Xb1-Zb1 (agua, continúa), B-PWC-Yb2-Zb1 (oponente, continúa)
   # Caso: dispara al agua; cambia el turno y la partida sigue.
-  @B-PWC-1 @B-PWC-4 @B-PWC-8
+  @B-PWC-Xb1-Yb2 @B-PWC-Xb1-Zb1 @B-PWC-Yb2-Zb1
   Escenario: Agua pasa el turno y el juego continúa
     Dado el tablero del juego comienza en el estado
       """
@@ -36,9 +36,9 @@ Característica: Partición de disparos válidos (PWC)
        2 -- R1 -- --
       """
 
-  # B-PWC-2 (impacto, mismo), B-PWC-5 (impacto, continúa), B-PWC-9 (mismo, continúa)
+  # B-PWC-Xb2-Yb1 (impacto, mismo), B-PWC-Xb2-Zb1 (impacto, continúa), B-PWC-Yb1-Zb1 (mismo, continúa)
   # Caso: impacto que no hunde; conserva el turno y la partida sigue.
-  @P09 @B-PWC-2 @B-PWC-5 @B-PWC-9
+  @P09 @B-PWC-Xb2-Yb1 @B-PWC-Xb2-Zb1 @B-PWC-Yb1-Zb1
   Escenario: Impacto que no hunde conserva el turno y el juego continúa
     Dado el tablero del juego comienza en el estado
       """
@@ -49,10 +49,16 @@ Característica: Partición de disparos válidos (PWC)
     Entonces el resultado del disparo es impacto
     Y el juego no termina
     Y es el turno del Jugador 1
+    Y el estado del tablero es
+      """
+          0  1  2  3
+       0 XX C2 C2 --
+       1 -- -- R1 --
+      """
 
-  # B-PWC-3 (hundido, mismo), B-PWC-6 (hundido, continúa), B-PWC-9 (mismo, continúa)
+  # B-PWC-Xb3-Yb1 (hundido, mismo), B-PWC-Xb3-Zb1 (hundido, continúa), B-PWC-Yb1-Zb1 (mismo, continúa)
   # Caso: hunde un barco pero quedan barcos enemigos; conserva turno y la partida sigue.
-  @B-PWC-3 @B-PWC-6 @B-PWC-9
+  @B-PWC-Xb3-Yb1 @B-PWC-Xb3-Zb1 @B-PWC-Yb1-Zb1
   Escenario: Hundido que no termina conserva el turno y el juego continúa
     Dado el tablero del juego comienza en el estado
       """
@@ -72,9 +78,9 @@ Característica: Partición de disparos válidos (PWC)
        2 -- R1 -- --
       """
 
-  # B-PWC-7 (hundido, termina), B-PWC-10 (mismo, termina)
+  # B-PWC-Xb3-Zb2 (hundido, termina), B-PWC-Yb1-Zb2 (mismo, termina)
   # Caso: hunde el último barco enemigo; la partida termina y gana quien disparó.
-  @B-PWC-7 @B-PWC-10
+  @B-PWC-Xb3-Zb2 @B-PWC-Yb1-Zb2
   Escenario: Hundido que termina la partida da la victoria al tirador
     Dado el tablero del juego comienza en el estado
       """
