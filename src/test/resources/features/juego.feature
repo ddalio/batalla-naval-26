@@ -29,6 +29,8 @@ Característica: Juego Batalla Naval
        5 -- -- -- -- -- -- --
       """
 
+  # Regla general: un impacto o hundimiento conserva el turno.
+  # Los casos de partición PWC de disparo están en particion-disparo-pwc.feature.
   Escenario: Un impacto que no termina el juego da turno extra
     Dado el tablero del juego comienza en el estado
       """
@@ -45,38 +47,6 @@ Característica: Juego Batalla Naval
           0  1  2  3
        0 -- -- -- --
        1 XX -- R2 --
-       2 -- R1 -- --
-      """
-
-  @P09 @B-PWC-2 @B-PWC-5 @B-PWC-9
-  Escenario: Un impacto que no hunde deja el juego en curso
-    Dado el tablero del juego comienza en el estado
-      """
-      C2 C2 C2 --
-      -- -- R1 --
-      """
-    Cuando el Jugador 1 dispara en la fila 0, columna 0
-    Entonces el resultado del disparo es impacto
-    Y el juego no termina
-    Y es el turno del Jugador 1
-
-  @B-PWC-1 @B-PWC-4 @B-PWC-8
-  Escenario: Disparar al agua pasa el turno y no deja marca
-    Dado el tablero del juego comienza en el estado
-      """
-      -- -- -- --
-      R2 -- R2 --
-      -- R1 -- --
-      """
-    Cuando el Jugador 1 dispara en la fila 0, columna 0
-    Entonces el resultado del disparo es agua
-    Y el juego no termina
-    Y es el turno del Jugador 2
-    Y el estado del tablero es
-      """
-          0  1  2  3
-       0 -- -- -- --
-       1 R2 -- R2 --
        2 -- R1 -- --
       """
 

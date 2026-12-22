@@ -65,8 +65,12 @@ Verificar el umbral de cobertura (falla si baja del 80%):
 Los escenarios de aceptación están en `src/test/resources/features/`:
 
 - `juego.feature` – reglas de disparo y condiciones de victoria.
+- `particion-disparo-pwc.feature` – partición PWC de disparos válidos.
+- `particion-ubicacion-bcc.feature` – partición BCC de ubicación de barcos.
 - `versiones.feature` – flotas y versiones disponibles.
 - `mvc.feature` – interacción entre controlador, modelo y vista.
+- `consola.feature` – interacción por consola.
+- `sesion.feature` – flujo de sesión/revancha.
 
 ## Cómo generar el UML
 

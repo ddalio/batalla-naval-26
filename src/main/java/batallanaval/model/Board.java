@@ -128,18 +128,25 @@ public class Board {
             text.append('\n').append(String.format("%2d ", row));
             StringJoiner cells = new StringJoiner(" ");
             for (int column = 0; column < columns; column++) {
-                cells.add(formatCell(new Position(row, column)));
+                String cell = formatCell(new Position(row, column));
+                cells.add(cell);
             }
             text.append(cells);
         }
         return text.toString();
     }
 
-    // Un barco intacto se muestra como simbolo + id del jugador, por ejemplo S1
+    // Un barco intacto se muestra como símbolo + id del jugador, por ejemplo S1.
     private String formatCell(Position position) {
-        return shipAt(position)
-                .map(ship -> isHit(position) ? "XX" : ship.symbol() + ship.owner().id())
-                .orElse("--");
+        Optional<Ship> shipOrNull = shipAt(position);
+        if (shipOrNull.isEmpty()) {
+            return "--";
+        }
+        if (isHit(position)) {
+            return "XX";
+        }
+        Ship ship = shipOrNull.get();
+        return ship.label();
     }
 
     /** Flota con todos los barcos del jugador, hundidos o no. */

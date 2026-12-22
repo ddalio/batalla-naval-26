@@ -64,21 +64,16 @@ public class Game {
     }
 
     public Ship shipOf(int playerId, String typeName) {
-        return player(playerId).fleet().shipNamed(typeName);
+        Player player = player(playerId);
+        Fleet fleet = player.fleet();
+        return fleet.shipNamed(typeName);
     }
 
     public Ship shipOf(int playerId, ShipCatalog type) {
-        for (Ship ship : player(playerId).fleet().ships()) {
-            if (ship.type() == type && ship.positions() == null) {
-                return ship;
-            }
-        }
-        for (Ship ship : player(playerId).fleet().ships()) {
-            if (ship.type() == type) {
-                return ship;
-            }
-        }
-        throw new IllegalArgumentException("La flota no tiene un " + type.displayName());
+        Player player = player(playerId);
+        Fleet fleet = player.fleet();
+        String name = type.displayName();
+        return fleet.unplacedShipNamed(name);
     }
 
     /**

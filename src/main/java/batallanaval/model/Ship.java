@@ -83,8 +83,15 @@ public abstract class Ship {
     }
 
     public String name() {
-        return type().displayName();
+        ShipCatalog type = type();
+        return type.displayName();
     }
+
+    // como se ve en el board 
+    public String label(){
+        return symbol() + owner.id();
+    }
+
 
     public abstract ShipCatalog type();
 
